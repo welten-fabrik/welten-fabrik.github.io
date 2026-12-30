@@ -3,11 +3,12 @@
 import json, pathlib, shutil, sys
 Q = pathlib.Path(__file__).resolve().parent; P = Q.parent; Z = P / 'web'; URL = (sys.argv[1] if len(sys.argv) > 1 else 'https://welten-fabrik.github.io/').rstrip('/') + '/'
 Z.mkdir(exist_ok=True)
-JS = ['welten.js', 'manager.js', 'werbung.js', 'spiel.js']; SCHRIFT = sorted(f.name for f in (Q / 'schrift').glob('*.woff2')); BILD = ['logo-180.png', 'logo-192.png', 'logo-512.png', 'logo-maskable.png', 'vorschau.png']
+JS = ['welten.js', 'aussehen.js', 'manager.js', 'foto.js', 'gestalten.js', 'werbung.js', 'spiel.js']; SCHRIFT = sorted(f.name for f in (Q / 'schrift').glob('*.woff2')); BILD = ['logo-180.png', 'logo-192.png', 'logo-512.png', 'logo-maskable.png', 'vorschau.png']
 for f in JS: shutil.copy(P / f, Z)
 shutil.copy(Q / 'installieren.js', Z); (Z / 'schrift').mkdir(exist_ok=True)
 for f in SCHRIFT + ['LIZENZ.txt']: shutil.copy(Q / 'schrift' / f, Z / 'schrift')
 for f in BILD: shutil.copy(Q / 'bilder' / f, Z)
+shutil.copytree(P / 'gesicht' if (P / 'gesicht').exists() else P.parent / 'gesicht', Z / 'gesicht', dirs_exist_ok=True)   # Gesichtserkennung, wird erst beim ersten Foto geladen
 faces = ''.join(f'@font-face{{font-family:"Baloo 2";font-weight:{w};font-display:swap;src:url(schrift/baloo-2-latin-{w}-normal.woff2) format("woff2")}}\n' for w in (500, 700, 800)) + '@font-face{font-family:"Lilita One";font-display:swap;src:url(schrift/lilita-one-latin-400-normal.woff2) format("woff2")}\n'
 (Z / 'stil.css').write_text(faces + (P / 'stil.css').read_text() + '''
 /* Installieren */

@@ -58,10 +58,12 @@
   <li>Tippe auf das Gesicht eines Managers, um am Glücksrad einen neuen zu gewinnen oder zu tauschen. Der runde Knopf daneben startet seine Fähigkeit.</li>
   <li>Fähigkeiten erhöhen Geschwindigkeit, Menge oder Geld. Welche ein Manager hat, entscheidet der Zufall. Danach erholt er sich 3 Minuten. Epic und Legendary starten von selbst.</li>
   <li>Im <b>Inventar</b> siehst du alle Manager. Verkaufen bringt die Hälfte des Kaufpreises, nach einem Neustart weniger.</li>
+  <li>Unter <b>Aussehen gestalten</b> änderst du die 50 Manager oder setzt das Gesicht eines Freundes ein. Das Aussehen hat keinen Einfluss auf die Fähigkeit.</li>
   <li>Mit <b>Aufwerten</b> siehst du einen Werbespot und drehst am Rad: 10 % Chance auf die nächste Seltenheit.</li>
   <li>Jede Welt hat eigene Manager. Sie bleiben dort, auch wenn du die Welt neu startest.</li></ol>
   <p>Wenn du weg bist, arbeitet alles mit Manager bis zu 8 Stunden weiter.</p>
   <p id="speicher"></p>
+  <button id="ausknopf" class="neben">Aussehen gestalten</button>
   <button id="instmenue" class="neben">Spiel als App installieren</button>
   <button id="ton" class="neben"></button>
   <button id="loeschen" class="neben warn">Spielstand löschen</button>
@@ -74,6 +76,14 @@
 
 <dialog id="dinv"><h2 tabindex="-1" autofocus>Manager-Inventar</h2><div id="ifilter"></div><button id="ibest" class="neben">Beste Manager automatisch verteilen</button><div id="iliste"></div>
   <form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="daus"><h2 tabindex="-1" autofocus>Aussehen gestalten</h2><p>Tippe auf einen Manager, um ihn zu ändern. Mit dem Schalter bestimmst du, wer neu im Glücksrad auftaucht. Manager, die du schon hast, behalten ihr Aussehen.</p>
+  <b id="auszahl"></b><div class="zwei"><button id="ausan" class="neben">Alle einschalten</button><button id="ausaus" class="neben">Alle ausschalten</button></div><div id="ausliste"></div>
+  <form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="dlook"><div id="lkopf"><div id="lbild"></div><div><label for="lname">Name</label><input id="lname" maxlength="18" autocomplete="off" enterkeyhint="done"><div class="zwei"><button id="lzufall" class="neben">Zufall</button><button id="loriginal" class="neben">Original</button></div></div></div>
+  <div id="lreiter"></div><div id="lteile"></div><input id="fdatei" type="file" accept="image/*" hidden>
+  <div class="zwei unten"><button id="labbruch" class="neben">Abbrechen</button><button id="lspeichern" class="gross">Speichern</button></div></dialog>
 
 <dialog id="dinst"><h2>Als App installieren</h2><div id="insttext"></div><form method="dialog"><button class="gross">Verstanden</button></form></dialog>
 
@@ -92,7 +102,10 @@
 
 <div id="vorhang" hidden></div>
 <script src="welten.js"></script>
+<script src="aussehen.js"></script>
 <script src="manager.js"></script>
+<script src="foto.js"></script>
+<script src="gestalten.js"></script>
 <script src="werbung.js"></script>
 <script src="spiel.js"></script>
 <script src="installieren.js"></script>

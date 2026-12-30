@@ -22,7 +22,6 @@ const staerke = c => FAEHIG[c.fa].doppelt ? 1 : SELTEN[c.r].plus;
 const dauer = c => SELTEN[c.r].dauer * (FAEHIG[c.fa].doppelt ? .5 : 1);
 const faehigName = c => FAEHIG[c.fa].doppelt ? FAEHIG[c.fa].n : `${FAEHIG[c.fa].n} +${Math.round(SELTEN[c.r].plus * 100)} %`;
 const dauerText = c => { const d = dauer(c); return d < 60 ? `${d} Sekunden` : d === 60 ? '1 Minute' : `${String(d / 60).replace('.', ',')} Minuten`; };
-const CHEFNAMEN = ['Kim Krause', 'Toni Trapp', 'Sascha Sommer', 'Charlie Schnell', 'Mika Münz', 'Robin Rast', 'Noa Nagel', 'Alex Anker', 'Jona Jubel', 'Luca Lampe', 'Eli Eifer', 'Nika Nordwind', 'Momo Mut', 'Bela Berg', 'Juna Juwel', 'Fips Funke', 'Sam Sause', 'Kai Kiste', 'Jules Jacke', 'Ulli Umsatz', 'Conny Clever', 'Andy Amsel', 'Chris Chance', 'Pau Pfiffig'];
 const ziehe = liste => { let x = Math.random() * liste.reduce((s, e) => s + e[1], 0); for (const [k, w] of liste) if ((x -= w) < 0) return k; return liste[0][0]; };
 const wuerfle = () => ziehe(SELTEN.map((s, r) => [r, s.p]));
 const wuerfleFaehig = () => ziehe(Object.entries(FAEHIG).map(([k, f]) => [k, f.w]));

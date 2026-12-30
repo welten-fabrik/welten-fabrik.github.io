@@ -145,9 +145,8 @@ dialog h2{outline:0}
 .szene .chef{width:84px;min-height:44px}.pult .posten .chef{flex:1}
 .gesicht,.faeh{flex:none;width:46px;height:46px;padding:0;border-radius:12px;background:none;position:relative}
 .kopfbild{display:block;width:46px;height:46px;border-radius:12px;overflow:hidden;border:3px solid #fff;background:#a3acb4;box-shadow:0 3px 0 #0005;flex:none}
-.kopfbild .mensch{width:46px;height:66px;margin:1px 0 0 -3px}
+.avatar{display:block;width:100%;height:100%}
 .s1{background:#4aa8f0}.s2{background:#3ccf9a}.s3{background:#c77af0}.s4{background:#ffbe2e}
-.s4 .mensch{margin-top:6px}
 .faeh{border-radius:50%;background:#e4ddd5;border:3px solid var(--sel);box-shadow:0 3px 0 #0005;padding:6px}
 .faeh b{position:absolute;inset:0;display:grid;place-content:center;font-size:13px;line-height:1;color:var(--ink)}
 .faeh:not(.bereit) .bild{opacity:.22}.faeh.bereit{background:#fff;animation:lock 1s ease-in-out infinite alternate}
@@ -157,7 +156,7 @@ dialog h2{outline:0}
 @media(min-width:640px){.pult .posten .wer{display:block}}
 dialog h3{font:400 20px/1.1 "Lilita One",sans-serif;margin:20px 0 9px}
 .karte{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--sel) 34%,#fff);margin-bottom:8px;text-align:left;line-height:1.2}
-.karte .kopfbild{width:62px;height:62px}.karte .kopfbild .mensch{width:60px;height:86px;margin-left:-2px}
+.karte .kopfbild{width:62px;height:62px}
 .karte b{display:block;font-size:17px}.karte em{font-style:normal;font-weight:800;font-size:13px;background:var(--sel);border-radius:6px;padding:1px 7px;display:inline-block;margin:2px 0 4px}
 .karte small{display:block;font-size:14px;line-height:1.25}
 .wahl{min-height:46px;padding:4px 10px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:1.1}.wahl small{color:#fffc;font-size:13px}
@@ -168,11 +167,11 @@ dialog h3{font:400 20px/1.1 "Lilita One",sans-serif;margin:20px 0 9px}
 #radfeld{position:relative;overflow:hidden;height:150px;margin:0 -20px 16px;background:var(--erde);cursor:pointer}
 #streifen{display:flex;height:100%;align-items:center;will-change:transform;width:max-content}
 #streifen div{width:104px;height:122px;margin:0 4px;flex:none;background:var(--sel);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1}
-#streifen .kopfbild{width:72px;height:72px;box-shadow:none}#streifen .kopfbild .mensch{width:70px;height:100px;margin-left:-2px}
+#streifen .kopfbild{width:72px;height:72px;box-shadow:none}
 #radfeld i{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}
 #radfeld i::before,#radfeld i::after{content:"";position:absolute;left:-10px;border:12px solid transparent}#radfeld i::before{top:0;border-top-color:#fff}#radfeld i::after{bottom:0;border-bottom-color:#fff}
 #radkarte .karte{background:#fff}
-@media(max-width:430px){.karte{grid-template-columns:54px minmax(0,1fr)}.karte .kopfbild{width:54px;height:54px}.karte .kopfbild .mensch{width:52px;height:75px}.taten{grid-column:1/-1;flex-direction:row}.taten button{flex:1}#leiste b{font-size:15px}#leiste button{padding:4px 2px}}
+@media(max-width:430px){.karte{grid-template-columns:54px minmax(0,1fr)}.karte .kopfbild{width:54px;height:54px}.taten{grid-column:1/-1;flex-direction:row}.taten button{flex:1}#leiste b{font-size:15px}#leiste button{padding:4px 2px}}
 
 .taten{display:flex;flex-direction:column;gap:6px}.taten small{display:block}
 .vk{min-height:46px;padding:4px 10px;border-radius:10px;background:#fff;color:#a3170c;font-weight:700;font-size:15px;line-height:1.1}.vk small{color:inherit;font-size:13px;line-height:1.1}.vk[data-ja]{background:#a3170c;color:#fff}
@@ -191,3 +190,20 @@ dialog h3{font:400 20px/1.1 "Lilita One",sans-serif;margin:20px 0 9px}
 #aufrad i{position:absolute;left:50%;top:-14px;margin-left:-15px;border:15px solid transparent;border-top:26px solid #d92b1f;filter:drop-shadow(0 2px 0 #0006)}
 .gross:disabled{background:#cfc6bd;cursor:default}
 #dwerb{background:#1c2733;color:#fff}#dwerb small{display:block;font-weight:700}#werbzeit{display:block;font:400 84px/1.1 "Lilita One",sans-serif;color:#ffd34d}#dwerb .neben{color:var(--ink)}
+
+/* Aussehen gestalten */
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}.klein{font-size:14px;line-height:1.35;margin-top:14px}
+#ausliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:14px 10px;margin:16px 0 18px}
+.typ{text-align:center;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:14px}.typ b{flex:1}.typ small{min-height:30px;display:grid;place-items:center}
+.typbild{width:88px;height:88px;padding:0;border-radius:18px;overflow:hidden;background:#8fd0ef;box-shadow:0 4px 0 #0003}.aus .typbild{background:#cfc6bd}.aus .avatar{opacity:.45}
+.schalter{position:relative;width:62px;height:44px;background:none;padding:0}.schalter::before{content:"";position:absolute;inset:7px 2px;border-radius:20px;background:#b9b0a8}.schalter i{position:absolute;left:5px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}.schalter[aria-checked=true]::before{background:#2f8f46}.schalter[aria-checked=true] i{transform:translateX(28px)}
+#dlook{padding-top:0;padding-bottom:0}
+#lkopf{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:124px 1fr;gap:14px;align-items:center;background:#fffaf2;padding:18px 0 12px}#lbild{width:124px;height:124px;border-radius:24px;overflow:hidden;background:#8fd0ef}
+#lkopf label{font-size:14px;font-weight:700}#lname{width:100%;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:4px 10px;font:700 17px "Baloo 2",sans-serif;background:#fff;color:var(--ink)}#lkopf .neben{padding:4px}
+#lreiter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#lreiter button{min-height:44px;border-radius:10px;background:#ebe0d2;font-weight:700;padding:4px}#lreiter .an{background:var(--ink);color:#fff}
+#lteile{min-height:250px;padding-bottom:8px}#lteile>p:first-child{margin-top:16px}
+.teilwahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}.teilwahl button{aspect-ratio:1;padding:0;border-radius:14px;overflow:hidden;background:#ebe0d2}
+.farbwahl{display:flex;flex-wrap:wrap;gap:9px}.farbwahl button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px #0003}
+.teilwahl .an{box-shadow:0 0 0 4px var(--ink)}.farbwahl .an{box-shadow:0 0 0 3px #fffaf2,0 0 0 6px var(--ink)}
+.unten{position:sticky;bottom:0;z-index:3;background:#fffaf2;padding:10px 0 16px;align-items:end}.unten .neben{margin:0;min-height:54px}
+#hand{display:block;width:min(240px,70vw);margin:0 auto 12px;border-radius:14px;touch-action:none;cursor:grab}#lteile label{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:44px;font-weight:700}#lteile input[type=range]{width:100%;accent-color:var(--uni);height:30px}#lteile .gross{margin-top:8px}

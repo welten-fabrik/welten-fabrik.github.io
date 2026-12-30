@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Welten-Fabrik</title>
-<meta name="claude:search" content="Idle-Spiel auf Deutsch im Stil von Idle Miner: eine Fabrik mit Etagen, Aufzug und Laden. Man schaltet zehn Produkte pro Welt frei, von Burger bis Milkshake, setzt dann alles zurück und beginnt mit fünffachem Tempo in einer neuen Welt. Manager mit Fähigkeiten in fünf Seltenheiten gewinnt man am Glücksrad und verwaltet sie im Inventar. Über einen Werbeplatz (derzeit Test-Spot) lassen sich Manager mit 10 % Chance aufwerten. Zehn Welten: Fast Food, Autos, Kleidung, Elektronik, Spielzeug, Möbel, Sport, Schmuck, Luftfahrt, Raumfahrt. Bunte gezeichnete Fabrik im Querschnitt, Klicker- und Tycoon-Spiel.">
+<meta name="claude:search" content="Idle-Spiel auf Deutsch im Stil von Idle Miner: Fabrik mit Etagen, Aufzug und Laden. Man schaltet zehn Produkte pro Welt frei, von Burger bis Milkshake, setzt zurück und öffnet mit fünffachem Tempo die nächste von zehn Welten, von Fast Food bis Raumfahrt. Manager mit Fähigkeiten in fünf Seltenheiten kommen vom Glücksrad ins Inventar und lassen sich über einen Werbeplatz (derzeit Test-Spot) aufwerten. 50 Aussehen sind gestaltbar, auch mit eigenem Foto. Bunte Klicker- und Tycoon-Fabrik im Querschnitt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap">
 <link rel="stylesheet" href="stil.css">
@@ -54,10 +54,12 @@
   <li>Tippe auf das Gesicht eines Managers, um am Glücksrad einen neuen zu gewinnen oder zu tauschen. Der runde Knopf daneben startet seine Fähigkeit.</li>
   <li>Fähigkeiten erhöhen Geschwindigkeit, Menge oder Geld. Welche ein Manager hat, entscheidet der Zufall. Danach erholt er sich 3 Minuten. Epic und Legendary starten von selbst.</li>
   <li>Im <b>Inventar</b> siehst du alle Manager. Verkaufen bringt die Hälfte des Kaufpreises, nach einem Neustart weniger.</li>
+  <li>Unter <b>Aussehen gestalten</b> änderst du die 50 Manager oder setzt das Gesicht eines Freundes ein. Das Aussehen hat keinen Einfluss auf die Fähigkeit.</li>
   <li>Mit <b>Aufwerten</b> siehst du einen Werbespot und drehst am Rad: 10 % Chance auf die nächste Seltenheit.</li>
   <li>Jede Welt hat eigene Manager. Sie bleiben dort, auch wenn du die Welt neu startest.</li></ol>
   <p>Wenn du weg bist, arbeitet alles mit Manager bis zu 8 Stunden weiter.</p>
   <p id="speicher"></p>
+  <button id="ausknopf" class="neben">Aussehen gestalten</button>
   <button id="ton" class="neben"></button>
   <button id="loeschen" class="neben warn">Spielstand löschen</button>
   <form method="dialog"><button class="gross">Weiterspielen</button></form></dialog>
@@ -69,6 +71,14 @@
 
 <dialog id="dinv"><h2 tabindex="-1" autofocus>Manager-Inventar</h2><div id="ifilter"></div><button id="ibest" class="neben">Beste Manager automatisch verteilen</button><div id="iliste"></div>
   <form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="daus"><h2 tabindex="-1" autofocus>Aussehen gestalten</h2><p>Tippe auf einen Manager, um ihn zu ändern. Mit dem Schalter bestimmst du, wer neu im Glücksrad auftaucht. Manager, die du schon hast, behalten ihr Aussehen.</p>
+  <b id="auszahl"></b><div class="zwei"><button id="ausan" class="neben">Alle einschalten</button><button id="ausaus" class="neben">Alle ausschalten</button></div><div id="ausliste"></div>
+  <form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="dlook"><div id="lkopf"><div id="lbild"></div><div><label for="lname">Name</label><input id="lname" maxlength="18" autocomplete="off" enterkeyhint="done"><div class="zwei"><button id="lzufall" class="neben">Zufall</button><button id="loriginal" class="neben">Original</button></div></div></div>
+  <div id="lreiter"></div><div id="lteile"></div><input id="fdatei" type="file" accept="image/*" hidden>
+  <div class="zwei unten"><button id="labbruch" class="neben">Abbrechen</button><button id="lspeichern" class="gross">Speichern</button></div></dialog>
 
 <dialog id="drad"><h2>Wer wird es?</h2><div id="radfeld"><div id="streifen"></div><i></i></div><p id="radtext">Tippe auf das Rad, um es sofort anzuhalten.</p>
   <div id="raderg" hidden><div id="radkarte"></div><button id="raeinsatz" class="gross"></button><button id="rareserve" class="neben">In Reserve behalten</button></div></dialog>
@@ -85,7 +95,10 @@
 
 <div id="vorhang" hidden></div>
 <script src="welten.js"></script>
+<script src="aussehen.js"></script>
 <script src="manager.js"></script>
+<script src="foto.js"></script>
+<script src="gestalten.js"></script>
 <script src="werbung.js"></script>
 <script src="spiel.js"></script>
 </body></html>

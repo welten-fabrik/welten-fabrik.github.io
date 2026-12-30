@@ -26,22 +26,29 @@ const preis = x => {
 const WELTFELDER = ['w', 'r', 'geld', 'verdient', 'f', 'a', 'v2', 'mg', 'nid', 'hn', 'sitz', 'wz'];
 const frischeWelt = (w, r = 0) => ({ w, r, geld: 0, verdient: 0, f: [{ l: 1, m: 0, t: -1, k: 0 }], a: { l: 1, m: 0, p: 0, d: 0, last: 0 }, v2: { l: 1, m: 0, t: -1, last: 0, lager: 0 },
   mg: [], nid: 1, hn: { f: 0, a: 0, v2: 0 }, sitz: [], wz: Date.now() });
-const neuesSpiel = (alt = {}) => ({ v: 1, gen: alt.gen || 0, ton: alt.ton ?? true, menge: 1, offen: 0, sp: 0, andere: {}, turbo: 0, pause: 0, zeit: Date.now(), ...frischeWelt(0) });
+const neuesSpiel = (alt = {}) => ({ v: 1, gen: alt.gen || 0, ton: alt.ton ?? true, menge: 1, offen: 0, sp: 0, aus: alt.aus || {}, zu: alt.zu || [], andere: {}, turbo: 0, pause: 0, zeit: Date.now(), ...frischeWelt(0) });
 let S = neuesSpiel();
 const rang = s => [s.gen, s.offen, s.sp, s.f.length, s.verdient];
 const weiter = (a, b) => { const x = rang(a), y = rang(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] > y[i]; return a.zeit > b.zeit; };
 const gueltig = s => s && s.v === 1 && Number.isInteger(s.w) && s.w >= 0 && Array.isArray(s.f) && s.f.length && s.f.length <= N && Number.isFinite(s.geld) && s.a && s.v2;
 const posten = s => [...s.f.map(o => ['f', o]), ['a', s.a], ['v2', s.v2]];
 const PLATZARTEN = ['f', 'a', 'v2'];
-const neuerChef = (s, z, kp) => { const m = { id: s.nid++, z, r: wuerfle(), fa: wuerfleFaehig(), n: Math.floor(Math.random() * CHEFNAMEN.length), kp, an: 0, cd: 0 }; s.mg.push(m); return m; };
+// Aussehen: S.aus = eigene Änderungen, S.zu = ausgeschaltete (die ersten zehn sind immer dabei). Fähigkeit und Aussehen hängen nicht zusammen.
+const zufallsLook = s => { const l = LOOKS.map((_, i) => i).filter(i => i < FEST || !s.zu?.includes(i)); return l[Math.floor(Math.random() * l.length)]; };
+const lookVon = n => S.aus[n] ? { ...LOOKS[n], ...S.aus[n] } : LOOKS[n];
+const chefName = c => lookVon(c.n).name;
+const neuerChef = (s, z, kp) => { const m = { id: s.nid++, z, r: wuerfle(), fa: wuerfleFaehig(), n: zufallsLook(s), kp, an: 0, cd: 0 }; s.mg.push(m); return m; };
 const nachruesten = s => {
   if (s.offen === undefined) {                       // Stand der ersten Fassung: „Manager ja/nein“, Welten nur nacheinander
     const runde = Math.floor(s.w / WELTZAHL); s.w %= WELTZAHL; Object.assign(s, { r: runde * WELTZAHL, offen: runde ? 9 : s.w, sp: 0, andere: {}, mg: [], nid: 1, hn: { f: 0, a: 0, v2: 0 }, sitz: [], wz: s.zeit });
     for (let w = 0; w <= s.offen; w++) if (w !== s.w) s.andere[w] = frischeWelt(w, 1);
     for (const [z, o] of posten(s)) if (o.m) { o.m = neuerChef(s, z, z === 'f' ? 30 : 50).id; s.hn[z]++; }
   }
+  const ganz = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+  s.zu = Array.isArray(s.zu) ? s.zu.filter(i => ganz(i, LOOKS.length) && i >= FEST) : [];
+  s.aus = Object.fromEntries(Object.entries(s.aus || {}).filter(([i, l]) => LOOKS[i] && l).map(([i, l]) => [i, Object.fromEntries(Object.entries(l).filter(([k, v]) => k === 'name' ? typeof v === 'string' && v.length <= 18 : TEILE[k] && ganz(v, (TEILE[k].farben || TEILE[k].n).length)))]));
   for (const x of [s, ...Object.values(s.andere)]) {
-    x.mg = x.mg.filter(m => m && Number.isInteger(m.id) && SELTEN[m.r] && FAEHIG[m.fa] && PLATZARTEN.includes(m.z) && CHEFNAMEN[m.n] && Number.isFinite(m.kp));
+    x.mg = x.mg.filter(m => m && Number.isInteger(m.id) && SELTEN[m.r] && FAEHIG[m.fa] && PLATZARTEN.includes(m.z) && LOOKS[m.n] && Number.isFinite(m.kp));
     for (const [z, o] of posten(x)) if (!x.mg.some(m => m.id === o.m && m.z === z)) o.m = 0;
   }
   return s;
@@ -120,9 +127,8 @@ function chefUhr(dt) {
   for (const c of S.mg) if (c.an > 0) { c.an -= dt; if (c.an <= 0) { c.an = 0; c.cd = ERHOLUNG; } } else if (c.cd > 0) c.cd = Math.max(0, c.cd - dt);
 }
 const uhr = s => s >= 60 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : `${Math.ceil(s)} s`;
-const kopfbild = c => { const m = mensch(c.n + c.id, ['#5b646c', '#1f6fb2', '#1d8a64', '#7a35a8', '#a86a00'][c.r], false);
-  const extra = c.r === 4 ? '<path d="M7 6L6 -4L11 0L16 -6L21 0L26 -4L25 6Z" fill="#ffd34d" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="16" cy="1.5" r="1.7" fill="#d8264c"/>' : c.r === 3 ? '<path d="M8 11H24V13Q23 16.500 20 16Q17 16 16.500 13H15.500Q15 16 12 16Q9 16.500 8 13Z" fill="#17131f"/><path d="M10 12L13 12L11 15Z" fill="#fff8"/>' : c.r === 2 ? '<g fill="#fff6" stroke="#241812" stroke-width="1.2"><circle cx="12.500" cy="13" r="3"/><circle cx="19.500" cy="13" r="3"/><path d="M15.500 13H16.500"/></g>' : '';
-  return `<span class="kopfbild s${c.r}">${m.replace('</svg>', `<path d="M16 21L18 24L16.500 31H15.500L14 24Z" fill="#fff"/>${extra}</svg>`)}</span>`; };
+const kopfbild = c => `<span class="kopfbild s${c.r}">${avatar(lookVon(c.n), fotos[c.n])}</span>`;
+let ausV = 0;                                       // zählt Änderungen am Aussehen, damit Bilder neu gezeichnet werden
 const ortName = (z, i) => z === 'f' ? wort(i) : z === 'a' ? 'Aufzug' : 'Verkauf';
 
 /* ---------- Kaufen ---------- */
@@ -283,10 +289,10 @@ function male() {
 let wo = ['a', 0];                                  // Arbeitsplatz, dessen Fenster offen ist
 const reserve = z => S.mg.filter(m => m.z === z && !posten(S).some(([, o]) => o.m === m.id));
 function postenZeigen(el, z, i = 0) {
-  const o = platz(z, i), c = chef(o), key = c ? `${c.id}-${c.r}` : 'leer';
+  const o = platz(z, i), c = chef(o), key = c ? `${c.id}-${c.r}-${ausV}` : 'leer';
   if (el.dataset.key !== String(key)) {
     el.dataset.key = key; klasse(el, 'besetzt', !!c);
-    el.innerHTML = c ? `<button class="gesicht" aria-label="Manager ${CHEFNAMEN[c.n]}, ${SELTEN[c.r].n}: ansehen oder austauschen">${kopfbild(c)}</button><button class="faeh" style="--sel:${SELTEN[c.r].c}" aria-label="Fähigkeit ${faehigName(c)} starten">${faehigBild(c.fa)}<b></b></button><span class="wer"><b>${CHEFNAMEN[c.n]}</b>${SELTEN[c.r].n}</span>`
+    el.innerHTML = c ? `<button class="gesicht" aria-label="Manager ${esc(chefName(c))}, ${SELTEN[c.r].n}: ansehen oder austauschen">${kopfbild(c)}</button><button class="faeh" style="--sel:${SELTEN[c.r].c}" aria-label="Fähigkeit ${faehigName(c)} starten">${faehigBild(c.fa)}<b></b></button><span class="wer"><b>${esc(chefName(c))}</b>${SELTEN[c.r].n}</span>`
       : `<button class="chef"><small>Manager</small><span></span></button>`;
     el.firstChild.onclick = () => chefFenster(z, i);
     if (c) el.children[1].onclick = () => faehigStart(z, i);
@@ -299,7 +305,7 @@ function faehigStart(z, i) {
   if (zuender(c)) { klang(500, .3, 'triangle', 1200); melde(`${ortName(z, i)}: ${faehigName(c)}, ${dauerText(c)}`); anzeige(); }
   else melde(c.an > 0 ? `Läuft noch ${uhr(c.an)}` : `Wieder bereit in ${uhr(c.cd)}`);
 }
-const karte = (c, knopf = '') => `<div class="karte" style="--sel:${SELTEN[c.r].c}">${kopfbild(c)}<div><b>${CHEFNAMEN[c.n]}</b><em>${SELTEN[c.r].n}</em><small class="kann"><i>${faehigBild(c.fa)}</i><span><strong>${faehigName(c)}</strong>${dauerText(c)}${c.r >= AUTO_AB ? ', startet von selbst' : ''}</span></small></div>${knopf ? `<div class="taten">${knopf}</div>` : ''}</div>`;
+const karte = (c, knopf = '') => `<div class="karte" style="--sel:${SELTEN[c.r].c}">${kopfbild(c)}<div><b>${esc(chefName(c))}</b><em>${SELTEN[c.r].n}</em><small class="kann"><i>${faehigBild(c.fa)}</i><span><strong>${faehigName(c)}</strong>${dauerText(c)}${c.r >= AUTO_AB ? ', startet von selbst' : ''}</span></small></div>${knopf ? `<div class="taten">${knopf}</div>` : ''}</div>`;
 const erloes = m => Math.floor(m.kp / 2);
 const verkaufKnopf = m => `<button class="vk" data-vk="${m.id}">Verkaufen<small>+${zahl(erloes(m))}</small></button>`;
 const aufKnopf = m => m.r < SELTEN.length - 1 ? `<button class="auf" data-auf="${m.id}">Aufwerten<small>mit Werbung</small></button>` : '';
@@ -307,7 +313,7 @@ function verkaufen(b, danach) {                     // zweimal tippen, damit nic
   if (!b.dataset.ja) { b.dataset.ja = 1; b.firstChild.textContent = 'Wirklich?'; return; }
   const m = S.mg.find(x => x.id === +b.dataset.vk); if (!m) return;
   for (const [, o] of posten(S)) if (o.m === m.id) o.m = 0;
-  S.mg = S.mg.filter(x => x !== m); S.geld += erloes(m); klang(700, .15, 'triangle', 500); melde(`${CHEFNAMEN[m.n]} verkauft: +${zahl(erloes(m))}`); danach(); anzeige(); sichern();
+  S.mg = S.mg.filter(x => x !== m); S.geld += erloes(m); klang(700, .15, 'triangle', 500); melde(`${chefName(m)} verkauft: +${zahl(erloes(m))}`); danach(); anzeige(); sichern();
 }
 function chefFenster(z, i = 0) { wo = [z, i]; chefMalen(); if (!$('dchef').open) $('dchef').showModal(); $('dchef').scrollTop = 0; }
 function chefMalen() {
@@ -339,7 +345,7 @@ function anwerben() {
   const [z, i] = wo, kp = preis(anwerbPreis(z)); if (!zahle(kp)) return;
   S.hn[z]++; const c = neuerChef(S, z, kp), o = platz(z, i), leer = !o.m; if (leer) o.m = c.id;
   sichern(true); anzeige();
-  const ZIEL = 38, feld = k => k === ZIEL ? c : { id: k, z, r: wuerfle(), n: Math.floor(Math.random() * CHEFNAMEN.length) };
+  const ZIEL = 38, feld = k => k === ZIEL ? c : { id: k, z, r: wuerfle(), n: zufallsLook(S) };
   const st = $('streifen'); st.innerHTML = [...Array(ZIEL + 5)].map((_, k) => { const m = feld(k); return `<div style="--sel:${SELTEN[m.r].c}">${kopfbild(m)}<b>${SELTEN[m.r].n}</b></div>`; }).join('');
   $('raderg').hidden = true; $('radtext').hidden = false; $('drad').style.removeProperty('--sel'); if (!$('drad').open) $('drad').showModal();
   const B = 112, ende = ZIEL * B + B / 2 + (Math.random() - .5) * 70, mitte = st.parentNode.offsetWidth / 2, t0 = performance.now(), D = ruhig ? 1 : 4600; let feldAlt = 0;
@@ -387,8 +393,8 @@ async function aufwerten() {
   $('scheibe').animate([{ transform: `rotate(${von}deg)` }, { transform: `rotate(${bis}deg)` }], { duration: D, easing: 'cubic-bezier(.12,.7,.1,1)', fill: 'forwards' });
   if (!ruhig) for (let k = 0; k < 26; k++) setTimeout(() => klang(620 + k % 2 * 80, .03, 'square'), 4000 * (k / 26) ** 2);
   setTimeout(() => {
-    if (gewinn) { fanfare(); setTimeout(fanfare, 420); aufMalen(); $('auftext').textContent = `Geschafft! ${CHEFNAMEN[m.n]} ist jetzt ${SELTEN[m.r].n}.`; }
-    else { klang(300, .3, 'triangle', 180); $('auftext').textContent = `Diesmal eine Niete. ${CHEFNAMEN[m.n]} bleibt ${SELTEN[m.r].n}.`; }
+    if (gewinn) { fanfare(); setTimeout(fanfare, 420); aufMalen(); $('auftext').textContent = `Geschafft! ${chefName(m)} ist jetzt ${SELTEN[m.r].n}.`; }
+    else { klang(300, .3, 'triangle', 180); $('auftext').textContent = `Diesmal eine Niete. ${chefName(m)} bleibt ${SELTEN[m.r].n}.`; }
     aufFertig(); }, D + 250);
 }
 function aufFertig() { auf.laeuft = false; $('aufstart').disabled = $('aufzu').disabled = false; if ($('dchef').open) chefMalen(); if ($('dinv').open) inventar(); anzeige(); }
@@ -484,16 +490,19 @@ $('turbo').onclick = () => { if (S.turbo > 0 || S.pause > 0) return; S.turbo = 6
 $('weltknopf').onclick = () => { weltliste(); $('dwelten').showModal(); };
 const tonText = () => $('ton').textContent = S.ton ? 'Ton ausschalten' : 'Ton einschalten';
 const speicherText = () => $('speicher').textContent = wolkeBereit ? 'Dein Spielstand wird automatisch in deinem Claude-Konto gesichert.' : 'Dein Spielstand wird automatisch in diesem Browser gesichert.';
+const neuZeichnen = () => { ausV++; anzeige(); if ($('dchef').open) chefMalen(); if ($('dinv').open) inventar(); };
+Gestalter({ stand: () => S, look: lookVon, melde, klang, geaendert: () => { neuZeichnen(); sichern(true); } });
 let sicher = 0;
 $('menueknopf').onclick = () => { sicher = 0; $('loeschen').textContent = 'Spielstand löschen'; tonText(); speicherText(); $('dmenue').showModal(); };
 $('ton').onclick = () => { S.ton = !S.ton; tonText(); klang(600); sichern(); };
 $('loeschen').onclick = () => { if (!sicher++) { $('loeschen').textContent = 'Wirklich alles löschen? Nochmal tippen'; return; }
-  S = neuesSpiel({ gen: S.gen + 1, ton: S.ton }); $('dmenue').close(); bauWelt(); masseAlt = 0; scrollTo(0, 0); sichern(true); };
+  S = neuesSpiel({ gen: S.gen + 1, ton: S.ton, aus: S.aus, zu: S.zu }); $('dmenue').close(); bauWelt(); masseAlt = 0; scrollTo(0, 0); sichern(true); };
 addEventListener('resize', () => masseAlt = 0);
 addEventListener('visibilitychange', () => { if (document.hidden) sichern(true); });
 addEventListener('pagehide', () => sichern(true));
 
 /* ---------- Start ---------- */
+fotosLaden().then(n => n && neuZeichnen()).catch(() => {});   // eigene Fotos liegen nur auf diesem Gerät
 function laden(roh) { try { const s = typeof roh === 'string' ? JSON.parse(roh) : roh; return gueltig(s) ? nachruesten(s) : null; } catch { return null; } }
 function uebernimm(s) { S = s; const sek = (Date.now() - S.wz) / 1000; bauWelt(); masseAlt = 0; letzte = Date.now(); if (sek > 5) abwesend(sek); }
 function start(heiss) {
