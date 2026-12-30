@@ -1,0 +1,12 @@
+// Zeichnet App-Symbole und Vorschaubild. Aufruf: node web-quelle/bilder.js
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), Q = path.join(__dirname, '..'), Z = path.join(__dirname, 'bilder');
+(async () => { fs.mkdirSync(Z, { recursive: true }); const b = await chromium.launch(); let p = await b.newPage();
+  const js = fs.readFileSync(Q + '/welten.js', 'utf8');
+  const symbol = async (name, g, rand) => { p = await b.newPage(); await p.setViewportSize({ width: g, height: g });
+    await p.setContent(`<body style="margin:0"><div id="x" style="width:${g}px;height:${g}px;background:linear-gradient(#ffd45c,#ffb01f);display:grid;place-items:center;position:relative;overflow:hidden"></div><script>${js};x.innerHTML='<div style="position:absolute;inset:72% 0 0;background:#b3271c;border-top:'+${g} *.03+'px solid #54201a"></div><div style="width:${rand}%;position:relative">'+bild(0,0)+'</div>'</script>`);
+    await p.screenshot({ path: `${Z}/${name}` }); };
+  await symbol('icon-512.png', 512, 78); await symbol('icon-192.png', 192, 78); await symbol('icon-180.png', 180, 78); await symbol('icon-maskable.png', 512, 58);
+  const f = n => 'data:font/woff2;base64,' + fs.readFileSync(`${__dirname}/schrift/${n}`).toString('base64');
+  p = await b.newPage(); await p.setViewportSize({ width: 1200, height: 630 });
+  await p.setContent(`<style>@font-face{font-family:L;src:url(${f('lilita-one-latin-400-normal.woff2')})}@font-face{font-family:B;src:url(${f('baloo-2-latin-700-normal.woff2')})}body{margin:0;background:linear-gradient(#ffbf3f,#ffeec2);height:630px;position:relative;overflow:hidden;color:#241812;font-family:B}h1{font:400 128px/1 L;margin:0;position:absolute;left:70px;top:62px}p{position:absolute;left:74px;top:204px;margin:0;font-size:40px}#r{position:absolute;inset:300px 0 0;background:#b3271c;border-top:14px solid #54201a;display:flex;gap:20px;align-items:center;justify-content:center}#r div{width:138px;height:138px;background:#fff4dc;border-radius:22px;padding:14px;box-sizing:border-box}</style><h1>Welten-Fabrik</h1><p>Vom Burger bis zur Rakete: 10 Welten, 100 Produkte</p><div id="r"></div><script>${js};r.innerHTML=[[0,0],[1,7],[2,5],[3,9],[4,6],[8,9],[9,6]].map(a=>'<div>'+bild(a[0],a[1])+'</div>').join('')</script>`);
+  await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150); await p.screenshot({ path: `${Z}/vorschau.png` }); await b.close(); })();

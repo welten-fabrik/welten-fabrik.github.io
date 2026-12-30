@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Welten-Fabrik</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Idle-Spiel: Bau deine Fabrik vom Burger bis zur Rakete. 10 Welten, 100 Produkte, Manager vom Glücksrad.">
+<meta name="theme-color" content="#54201a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Welten-Fabrik">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Welten-Fabrik"><meta property="og:description" content="Bau deine Fabrik vom Burger bis zur Rakete. Kostenlos im Browser spielen oder als App installieren."><meta property="og:url" content="https://welten-fabrik.github.io/"><meta property="og:image" content="https://welten-fabrik.github.io/vorschau.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="stil.css">
+</head><body>
+
+<header id="kopf"><div class="in">
+  <div id="geld"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="14" fill="#b8780c"/><circle cx="16" cy="15" r="14" fill="#ffc936"/><circle cx="16" cy="15" r="10.5" fill="#f2ac1c"/><path d="M8 11A10 10 0 0 1 19 5" fill="none" stroke="#fff3b8" stroke-width="2.4" stroke-linecap="round"/><path d="M16 9L18 13.2L22.5 13.7L19.2 16.8L20 21.2L16 19L12 21.2L12.8 16.8L9.5 13.7L14 13.2Z" fill="#fff3b8"/></svg>
+    <div><b id="stand">0</b><span id="rate"></span></div></div>
+  <div id="stufe"><span id="weltname"></span><div id="pips"></div></div>
+</div></header>
+
+<div id="instband" hidden><div class="in"><span>Als App spielen, auch ohne Internet</span><button id="instja">Installieren</button><button id="instnein" aria-label="Hinweis schließen">Nein</button></div></div>
+
+<section id="himmel"><div id="ferne"></div><div class="in" id="platz">
+  <div id="lager"><svg viewBox="0 0 64 92" aria-hidden="true"><path d="M2 26L32 6L62 26V32H2Z" fill="var(--decke)"/><path d="M2 26L32 6L36 9L10 32H2Z" fill="#fff4"/><rect x="6" y="32" width="52" height="60" fill="var(--wand)"/><rect x="6" y="32" width="8" height="60" fill="#fff6"/><rect x="50" y="32" width="8" height="60" fill="#0002"/><rect x="14" y="46" width="36" height="46" rx="3" fill="var(--erde)"/><circle cx="32" cy="22" r="5" fill="var(--acc)"/></svg><b id="lagerwert"></b></div>
+  <div id="bote"></div>
+  <div id="laden"></div>
+  <div id="kunden"></div>
+  <button id="tippladen" aria-label="Ware zum Laden bringen"><span class="tipp">Tippen!</span></button>
+</div><div id="strasse"></div></section>
+
+<main id="boden"><div class="in raster">
+  <div id="werk">
+    <div id="schacht"><div id="seil"></div><button id="kabine" aria-label="Aufzug losschicken"></button></div>
+    <div id="buero"></div>
+    <div id="etagen"></div>
+    <div id="naechste"></div>
+  </div>
+  <aside><h2>Deine Weltreise</h2><div class="weltliste"></div></aside>
+</div></main>
+
+<button id="gast" hidden></button>
+<div id="meldung" role="status"></div>
+
+<footer id="leiste"><div class="in">
+  <button id="menge" aria-label="Kaufmenge ändern"><small>Kaufen</small><b>×1</b></button>
+  <button id="turbo"><i></i><small>Stoßzeit</small><b>Tempo ×2</b></button>
+  <button id="invknopf"><small>Manager</small><b>Inventar</b></button>
+  <button id="weltknopf"><small>Welten</small><b id="weltnr">1 / 10</b></button>
+  <button id="menueknopf"><small>Menü</small><b>Hilfe</b></button>
+</div></footer>
+
+<dialog id="dwelten"><h2 tabindex="-1" autofocus>Deine Weltreise</h2><p>Mit Stufe 10 und einem Neustart öffnest du die nächste Welt. Offene Welten kannst du jederzeit besuchen.</p><div class="weltliste"></div><form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="dmenue"><h2 tabindex="-1" autofocus>So läuft deine Fabrik</h2>
+  <ol><li><b>Etagen</b> stellen her. Tippe eine Etage an, oder stelle einen Manager ein.</li>
+  <li><b>Der Aufzug</b> holt die Ware aus allen Etagen nach oben ins Lager.</li>
+  <li><b>Der Verkauf</b> bringt sie vom Lager in den Laden. Erst dort gibt es Geld.</li>
+  <li>Das langsamste Glied bremst alle. Es ist mit <b>Engpass</b> markiert, also dort zuerst ausbauen.</li>
+  <li>Bei Lv. 10, 25, 50, 75, 100 und so weiter verdoppelt sich eine Etage.</li>
+  <li><b>Manager</b> gibt es für jede Etage, den Aufzug und den Verkauf. Sind alle besetzt, läuft die Fabrik von allein.</li>
+  <li>Tippe auf das Gesicht eines Managers, um am Glücksrad einen neuen zu gewinnen oder zu tauschen. Der runde Knopf daneben startet seine Fähigkeit.</li>
+  <li>Fähigkeiten erhöhen Geschwindigkeit, Menge oder Geld. Welche ein Manager hat, entscheidet der Zufall. Danach erholt er sich 3 Minuten. Epic und Legendary starten von selbst.</li>
+  <li>Im <b>Inventar</b> siehst du alle Manager. Verkaufen bringt die Hälfte des Kaufpreises, nach einem Neustart weniger.</li>
+  <li>Mit <b>Aufwerten</b> siehst du einen Werbespot und drehst am Rad: 10 % Chance auf die nächste Seltenheit.</li>
+  <li>Jede Welt hat eigene Manager. Sie bleiben dort, auch wenn du die Welt neu startest.</li></ol>
+  <p>Wenn du weg bist, arbeitet alles mit Manager bis zu 8 Stunden weiter.</p>
+  <p id="speicher"></p>
+  <button id="instmenue" class="neben">Spiel als App installieren</button>
+  <button id="ton" class="neben"></button>
+  <button id="loeschen" class="neben warn">Spielstand löschen</button>
+  <form method="dialog"><button class="gross">Weiterspielen</button></form></dialog>
+
+<dialog id="dchef"><h2 id="chefort" tabindex="-1" autofocus></h2><div id="chefjetzt"></div><button id="chefstart" class="neben"></button>
+  <h3>Neuen Manager gewinnen</h3><div id="chancen"></div><button id="anwerben" class="gross"><span></span></button>
+  <div id="chefliste"></div><button id="bestens" class="neben">Beste Manager automatisch verteilen</button>
+  <form method="dialog"><button class="neben">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="dinv"><h2 tabindex="-1" autofocus>Manager-Inventar</h2><div id="ifilter"></div><button id="ibest" class="neben">Beste Manager automatisch verteilen</button><div id="iliste"></div>
+  <form method="dialog"><button class="gross">Zurück zur Fabrik</button></form></dialog>
+
+<dialog id="dinst"><h2>Als App installieren</h2><div id="insttext"></div><form method="dialog"><button class="gross">Verstanden</button></form></dialog>
+
+<dialog id="drad"><h2>Wer wird es?</h2><div id="radfeld"><div id="streifen"></div><i></i></div><p id="radtext">Tippe auf das Rad, um es sofort anzuhalten.</p>
+  <div id="raderg" hidden><div id="radkarte"></div><button id="raeinsatz" class="gross"></button><button id="rareserve" class="neben">In Reserve behalten</button></div></dialog>
+
+<dialog id="dauf"><h2 id="auftitel" tabindex="-1" autofocus></h2><div id="aufrad"><div id="scheibe"></div><i></i></div><p id="auftext" role="status"></p><div id="aufkarte"></div>
+  <button id="aufstart" class="gross">Werbung ansehen und drehen</button><button id="aufzu" class="neben">Zurück</button></dialog>
+
+<dialog id="dwerb"><small>Werbepause</small><b id="werbzeit"></b><h2>Hier ist Platz für Werbung</h2><p>Im Moment gibt es noch keinen echten Spot. Warte kurz, dann darfst du trotzdem drehen.</p>
+  <button id="werbweiter" class="gross"></button><button id="werbab" class="neben">Abbrechen, ohne zu drehen</button></dialog>
+
+<dialog id="dreise"><div id="reisebild"></div><h2 id="reisetitel"></h2><p id="reisetext"></p><button id="reisego" class="gross"></button><form method="dialog"><button class="neben">Noch hierbleiben</button></form></dialog>
+
+<dialog id="dzurueck"><h2>Willkommen zurück</h2><p id="offtext"></p><p id="offgeld"></p><form method="dialog"><button class="gross">Einsammeln</button></form></dialog>
+
+<div id="vorhang" hidden></div>
+<script src="welten.js"></script>
+<script src="manager.js"></script>
+<script src="werbung.js"></script>
+<script src="spiel.js"></script>
+<script src="installieren.js"></script>
+</body></html>
