@@ -3,7 +3,7 @@
 import json, pathlib, shutil, sys
 Q = pathlib.Path(__file__).resolve().parent; P = Q.parent; Z = P / 'web'; URL = (sys.argv[1] if len(sys.argv) > 1 else 'https://welten-fabrik.github.io/').rstrip('/') + '/'
 Z.mkdir(exist_ok=True)
-JS = ['welten.js', 'aussehen.js', 'manager.js', 'foto.js', 'gestalten.js', 'werbung.js', 'spiel.js']; SCHRIFT = sorted(f.name for f in (Q / 'schrift').glob('*.woff2')); BILD = ['logo-180.png', 'logo-192.png', 'logo-512.png', 'logo-maskable.png', 'vorschau.png']
+JS = ['welten.js', 'aussehen.js', 'manager.js', 'foto.js', 'gestalten.js', 'werbung.js', 'regeln.js', 'spiel.js']; SCHRIFT = sorted(f.name for f in (Q / 'schrift').glob('*.woff2')); BILD = ['logo-180.png', 'logo-192.png', 'logo-512.png', 'logo-maskable.png', 'vorschau.png']
 for f in JS: shutil.copy(P / f, Z)
 shutil.copy(Q / 'installieren.js', Z); (Z / 'schrift').mkdir(exist_ok=True)
 for f in SCHRIFT + ['LIZENZ.txt']: shutil.copy(Q / 'schrift' / f, Z / 'schrift')

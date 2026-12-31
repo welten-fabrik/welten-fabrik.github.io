@@ -1,4 +1,4 @@
-:root{color-scheme:light;--h:122px;--ink:#241812;--s1:#ffbf3f;--s2:#ffeec2;--wand:#ffe7bd;--wand2:#f3c987;--decke:#b3271c;--erde:#54201a;--acc:#ffc629;--uni:#d92b1f}
+:root{color-scheme:light;--h:136px;--ink:#241812;--s1:#ffbf3f;--s2:#ffeec2;--wand:#ffe7bd;--wand2:#f3c987;--decke:#b3271c;--erde:#54201a;--acc:#ffc629;--uni:#d92b1f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--erde);color:var(--ink);font:500 16px/1.35 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -33,9 +33,6 @@ b{font-weight:800}small{font-size:13px;line-height:1.1}
 #laden .dach{position:absolute;left:50%;top:-74px;width:94px;height:94px;margin-left:-47px}
 #kunden{position:absolute;right:2%;bottom:14px;display:flex;gap:0}
 .mensch{width:32px;height:46px;overflow:visible;display:block}
-#bote{position:absolute;left:0;bottom:12px;width:60px;height:50px;will-change:transform;z-index:2}
-#bote .mensch{position:absolute;left:6px;bottom:0;width:34px;height:49px}
-#bote .last{position:absolute;left:30px;bottom:12px;width:26px;height:26px}
 #tippladen{position:absolute;left:0;right:0;bottom:0;height:130px;background:none;z-index:3}
 #tippladen .tipp{left:34px;bottom:112px}
 .plus{position:absolute;z-index:4;font:400 22px/1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;pointer-events:none;animation:hoch 1.1s ease-out forwards;white-space:nowrap}
@@ -57,7 +54,7 @@ aside{display:none}
 #kabine .last{position:absolute;right:-1px;bottom:1px;width:22px;height:22px}
 #kabine b{position:absolute;inset:3px -2px auto;font-size:13px;line-height:1;text-align:center;white-space:nowrap}
 #kabine .tipp{left:46px;bottom:88px}
-#buero{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:180px;padding:6px 6px 8px 70px;background:var(--decke);border-bottom:6px solid #0003}
+#buero{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:226px;padding:6px 6px 8px 70px;background:var(--decke);border-bottom:6px solid #0003}
 .pult{position:relative;background:var(--wand);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 3px 0 #fff8}
 .pult h3{margin:0;font:400 18px/1 "Lilita One",sans-serif;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
 .pult h3 span,.etage h3 span{font:800 13px/1.3 "Baloo 2",sans-serif}
@@ -66,36 +63,21 @@ aside{display:none}
 .kauf small,.chef small{display:block;font-weight:700}
 .kauf.geht{background:var(--acc);color:var(--ink)}.chef.geht{background:#fff;color:var(--ink)}
 .kauf:active,.chef:active,.gross:active,#leiste button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
-.eng{display:none;position:absolute;right:7px;top:26px;background:#fff;color:#b01a10;border:2px solid #b01a10;font-weight:800;font-size:13px;line-height:1;padding:3px 7px;border-radius:7px;z-index:6}
+.eng{display:none;background:#fff;color:#b01a10;border:2px solid #b01a10;font-weight:800;font-size:13px;line-height:1;padding:3px 7px;border-radius:7px;z-index:6}
 .istengpass .eng{display:block}
 
-.etage{position:relative;height:var(--h);margin-left:64px;display:grid;grid-template-columns:minmax(0,1fr) 116px;border-bottom:7px solid var(--decke)}
+.etage{position:relative;height:var(--h);margin-left:64px;display:grid;grid-template-columns:minmax(0,1fr) 150px;border-bottom:7px solid var(--decke)}
 .szene{position:relative;overflow:hidden;background:var(--wand)}
 .szene::before{content:"";position:absolute;inset:0;background:var(--muster);opacity:.55}
 .szene::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(#0000 0,#0002)}
 .druck{position:absolute;inset:0;background:none;z-index:3;border-radius:0}
 .druck:focus-visible{outline-offset:-4px;box-shadow:none}
-.etage .tipp{left:30%;bottom:46px}
+.etage .tipp{left:88px;bottom:72px}
 .szene .name{position:absolute;left:10px;top:7px;font:400 18px/1 "Lilita One",sans-serif;max-width:calc(100% - 114px);z-index:2;hyphens:manual}
-.band{position:absolute;left:40px;right:46px;bottom:0;height:15px;background:repeating-linear-gradient(90deg,#4d555c 0 12px,#3c4349 12px 14px);border-top:4px solid #78828a;z-index:1}
-.kiste{position:absolute;left:5px;bottom:0;width:50px;height:34px;background:#a8692f;border:3px solid #7a4719;border-top-width:6px;border-radius:4px;z-index:3;pointer-events:none}
+.kiste{position:absolute;left:4px;bottom:0;width:50px;height:34px;background:#a8692f;border:3px solid #7a4719;border-top-width:6px;border-radius:4px;z-index:3;pointer-events:none}
 .kiste b{position:absolute;left:-6px;right:-6px;top:5px;color:#fff;font-size:13px;line-height:1;text-align:center;white-space:nowrap;text-shadow:0 1px 0 #0009}
-.stapel{position:absolute;left:12px;bottom:27px;width:32px;height:32px;z-index:2;transition:transform .2s}
-.masch{position:absolute;right:0;bottom:0;width:70px;height:68px;z-index:2}
-.masch .bild{position:absolute;left:24px;top:22px;width:30px;height:30px}
-.arbeiter{position:absolute;bottom:0;right:66px;display:flex;flex-direction:row-reverse;z-index:0}
-.szene .arbeiter{bottom:11px}
-.arbeiter .mensch{width:29px;height:42px;margin-right:-3px}
-.ware{position:absolute;bottom:14px;left:0;width:27px;height:27px;z-index:1;opacity:0;will-change:transform}
-.laeuft .arbeiter .mensch{animation:werkeln .36s ease-in-out infinite alternate}
-.laeuft .arbeiter .mensch:nth-child(2n){animation-delay:-.2s}
 @keyframes werkeln{to{transform:translateY(-3px) rotate(-2deg)}}
 .etage>.pult{border-radius:0;padding:6px 7px 8px}
-.etage h3{font-size:16px}
-.etage .pult h3{display:block;font:800 15px/1.1 "Baloo 2",sans-serif}
-.bis{height:8px;border-radius:4px;background:#0003;overflow:hidden}.bis i{display:block;height:100%;background:var(--uni);border-radius:4px}
-.pult .bis+small{display:block}
-.etage .eng{top:auto;right:auto;left:10px;top:30px}
 
 .bau{margin-left:64px;padding:14px 14px 18px;color:#fff;background:repeating-linear-gradient(135deg,#0002 0 16px,#0000 16px 32px);border-bottom:7px dashed var(--decke)}
 .bau .oben{display:flex;align-items:center;gap:14px;margin-bottom:12px}
@@ -116,7 +98,7 @@ aside{display:none}
 #gast{position:fixed;right:12px;bottom:92px;z-index:19;background:#fff;border-radius:16px;padding:7px 14px 7px 8px;display:flex;align-items:center;gap:8px;text-align:left;line-height:1.1;box-shadow:0 5px 0 #0005,0 0 0 4px var(--acc);animation:wink .5s ease-in-out infinite alternate}
 #gast .mensch{width:34px;height:49px}#gast b{display:block;font-size:19px}
 @keyframes wink{to{transform:rotate(-2deg) translateY(-4px)}}
-#meldung{position:fixed;left:50%;top:86px;z-index:25;transform:translate(-50%,-30px);opacity:0;background:#fff;color:var(--ink);font-weight:800;border-radius:12px;padding:10px 18px;transition:.25s;pointer-events:none;box-shadow:0 4px 0 #0005;max-width:calc(100% - 32px);text-align:center}
+#meldung{position:fixed;left:50%;top:138px;z-index:25;transform:translate(-50%,-30px);opacity:0;background:#fff;color:var(--ink);font-weight:800;border-radius:12px;padding:10px 18px;transition:.25s;pointer-events:none;box-shadow:0 4px 0 #0005;max-width:calc(100% - 32px);text-align:center}
 #meldung.da{opacity:1;transform:translate(-50%,0)}
 
 .weltliste{display:grid;gap:6px}
@@ -136,7 +118,7 @@ dialog .weltliste{margin-bottom:18px}dialog form{margin-top:12px}
 #vorhang h2{font-size:52px;margin:12px 0 4px}#vorhang p{font-size:21px;font-weight:700;margin:0}
 @keyframes auf{0%{clip-path:circle(0 at 50% 50%)}22%,78%{clip-path:circle(120% at 50% 50%)}100%{clip-path:circle(0 at 50% 20%)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#vorhang{animation:none}.plus{display:none}}
-@media(max-width:430px){#laden{width:150px;right:58px}#laden .dach{width:84px;height:84px;margin-left:-42px;top:-66px}.etage{grid-template-columns:minmax(0,1fr) 106px}#kunden .mensch:nth-child(n+3){display:none}.pult h3{font-size:16px}#geld b{font-size:24px}#pips i{width:9px;height:9px}}
+@media(max-width:430px){#laden{width:150px;right:58px}#laden .dach{width:84px;height:84px;margin-left:-42px;top:-66px}.etage{grid-template-columns:minmax(0,1fr) 124px}#kunden .mensch:nth-child(n+3){display:none}.pult h3{font-size:16px}#geld b{font-size:24px}#pips i{width:9px;height:9px}}
 dialog h2{outline:0}
 
 /* Manager */
@@ -207,3 +189,30 @@ dialog h3{font:400 20px/1.1 "Lilita One",sans-serif;margin:20px 0 9px}
 .teilwahl .an{box-shadow:0 0 0 4px var(--ink)}.farbwahl .an{box-shadow:0 0 0 3px #fffaf2,0 0 0 6px var(--ink)}
 .unten{position:sticky;bottom:0;z-index:3;background:#fffaf2;padding:10px 0 16px;align-items:end}.unten .neben{margin:0;min-height:54px}
 #hand{display:block;width:min(240px,70vw);margin:0 auto 12px;border-radius:14px;touch-action:none;cursor:grab}#lteile label{display:grid;grid-template-columns:72px 1fr;align-items:center;min-height:44px;font-weight:700}#lteile input[type=range]{width:100%;accent-color:var(--uni);height:30px}#lteile .gross{margin-top:8px}
+
+/* Arbeiter, Kisten, Träger */
+.crew{position:absolute;left:58px;right:4px;bottom:0;height:74px;display:flex;justify-content:flex-start;z-index:1}
+.mann{position:relative;flex:0 1 46px}.mann .mensch{position:absolute;left:50%;bottom:19px;width:34px;height:49px;margin-left:-17px}
+.theke{position:absolute;left:58px;right:0;bottom:0;height:27px;z-index:1;background:linear-gradient(#e3e8ec 0 5px,var(--uni) 5px);border-left:3px solid #0003}
+.werk{position:absolute;left:50%;bottom:20px;width:22px;height:22px;margin-left:-11px;z-index:2;opacity:0}.laeuft .werk{opacity:1}.crew{z-index:2}
+.fort{position:absolute;left:3px;right:3px;bottom:7px;height:8px;border-radius:4px;background:#0006;overflow:hidden;z-index:2}.fort u{display:block;height:100%;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+.laeuft .mensch{animation:werkeln .36s ease-in-out infinite alternate}.art2.laeuft .mensch{animation-duration:.2s}
+.theke{pointer-events:none}.crew{pointer-events:none}
+.stapel{position:absolute;left:5px;bottom:31px;width:48px;height:42px;z-index:2;pointer-events:none}.stapel .bild{position:absolute;width:22px;height:22px;transition:opacity .15s}
+.stapel .bild:nth-child(1){left:0;bottom:0}.stapel .bild:nth-child(2){left:26px;bottom:0}.stapel .bild:nth-child(3){left:13px;bottom:1px}.stapel .bild:nth-child(4){left:5px;bottom:15px}.stapel .bild:nth-child(5){left:21px;bottom:15px}
+.kiste.voll{background:#b3271c;border-color:#7d150d}.kiste b{font-size:14px;top:6px}
+.flug{position:absolute;left:0;bottom:24px;width:26px;height:26px;z-index:3;pointer-events:none}
+.bote{position:absolute;left:0;width:60px;height:50px;will-change:transform}.bote .mensch{position:absolute;left:6px;bottom:0;width:34px;height:49px}.bote .last{position:absolute;left:30px;bottom:12px;width:26px;height:26px}
+.zahl{position:absolute;left:34px;bottom:40px;font-size:14px;line-height:1;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;white-space:nowrap}
+#lagerwert{font-size:14px}#lagerwert.voll{color:#ffb3a8}
+#kabine b{font-size:14px}
+.kauf{display:grid;grid-template-columns:16px minmax(0,1fr);gap:5px;align-items:center;padding:2px 6px;min-height:44px;text-align:center;font-size:15px}.kauf small{font-size:13px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}.kauf b{display:block;line-height:1.1}
+.pfeil{width:16px;height:18px;display:block;fill:#8b8178}.geht>.pfeil{fill:#1f8a3d;stroke:#fff;stroke-width:1.5;paint-order:stroke}.fertig .pfeil{visibility:hidden}
+.pult{justify-content:flex-start;gap:5px}.pult .posten{margin-block:1px}.pult>p{font-size:13px}.pult>.kauf{flex:1}
+.etage>.pult{padding:5px 6px 7px;gap:5px}.etage .pult>p{overflow:hidden;text-overflow:ellipsis}
+.pult h3{align-items:center}.pult h3 .eng{font-size:13px;line-height:1;padding:3px 6px}
+#naechst{display:grid;grid-template-columns:40px minmax(0,1fr) 22px;gap:10px;align-items:center;position:relative;overflow:hidden;width:calc(100% - 20px);max-width:740px;margin:0 auto 8px;min-height:50px;padding:4px 14px 4px 6px;border-radius:12px;background:#cfc6bd;color:var(--ink);text-align:left;line-height:1.1}
+#naechst>*{position:relative;z-index:1}#naechst>i{position:absolute;inset:0 auto 0 0;background:#fff7;z-index:0}#naechst.geht{background:var(--acc)}#naechst.geht>i{display:none}
+#naechst .nb{width:40px;height:40px;background:#fff;border-radius:9px;padding:4px}#naechst b{display:block;font:400 18px/1.1 "Lilita One",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#naechst small{font-size:15px;font-weight:800}#naechst .pfeil{width:22px;height:24px}
+.codezeile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#code{min-height:48px;border:2px solid var(--ink);border-radius:11px;padding:4px 12px;font:700 17px "Baloo 2",sans-serif;background:#fff;color:var(--ink)}#codeok{min-height:48px;padding:4px 18px;border-radius:11px;background:var(--acc);font-weight:800;box-shadow:0 3px 0 #0004}#codetext{min-height:22px;margin:6px 0 0;font-weight:700}
+@media(max-width:430px){.mann .mensch{width:29px;height:42px;margin-left:-14.5px}.kauf{padding:2px 4px;gap:4px;grid-template-columns:14px minmax(0,1fr)}.kauf .pfeil{width:14px}.pult{padding:6px 6px}}

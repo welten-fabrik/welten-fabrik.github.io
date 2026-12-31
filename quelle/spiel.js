@@ -1,36 +1,20 @@
 {
 const $ = id => document.getElementById(id);
-const N = 10, WELTZAHL = WELTEN.length, SCHLUESSEL = 'welten-fabrik-1';
+const N = STUFEN, WELTZAHL = WELTEN.length, SCHLUESSEL = 'welten-fabrik-1';
 const ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* ---------- Balance ---------- */
-const MEILEN = [10, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000];
-const freiPreis = i => i ? 60 * 8 ** (i - 1) : 0;
-const grad = () => S.w + S.r;                       // Weltnummer + eigene Neustarts dieser Welt
-const tempo = () => 5 ** grad();                    // jeder Neustart: ×5
-const stufenBonus = l => 2 ** MEILEN.filter(m => l >= m).length;
-const leistung = (i, l) => 1.5 * 5 ** i * l * stufenBonus(l);   // Ware pro Sekunde
-const etagenPreis = i => l => (i ? freiPreis(i) * .12 : 4) * 1.1 ** (l - 1);
-const wegLeistung = l => 4 * 1.2 ** (l - 1);        // Aufzug und Verkauf
-const wegPreis = l => 10 * 1.23 ** (l - 1);
-const anwerbPreis = z => z === 'f' ? 30 * 2.5 ** S.hn.f : 50 * 6 ** S.hn[z];   // steigt mit jedem Anwerben in dieser Welt
-// Spätere Welten starten fünfmal schneller als Welt 1, ihre hohen Stufen kosten dafür etwas mehr.
-const preis = x => {
-  const g = grad(); if (!g) return Math.ceil(x);
-  const steigung = Math.log(1.5 + .5 * g) / Math.log(freiPreis(N - 1) / 10);
-  return Math.ceil(5 ** (g - 1) * x * Math.max(1, x / 10) ** steigung);
-};
+// Kurzformen: die Regeln aus regeln.js für den aktuellen Spielstand
+const tempo = () => tempoVon(S), kosten = x => preis(S, x), einkommen = auto => einkommenVon(S, auto);
 
 /* ---------- Spielstand ---------- */
 // Jede Welt hat eigenes Geld, eigene Etagen und eigene Manager. S = aktive Welt + Einstellungen, S.andere = ruhende Welten.
 const WELTFELDER = ['w', 'r', 'geld', 'verdient', 'f', 'a', 'v2', 'mg', 'nid', 'hn', 'sitz', 'wz'];
-const frischeWelt = (w, r = 0) => ({ w, r, geld: 0, verdient: 0, f: [{ l: 1, m: 0, t: -1, k: 0 }], a: { l: 1, m: 0, p: 0, d: 0, last: 0 }, v2: { l: 1, m: 0, t: -1, last: 0, lager: 0 },
-  mg: [], nid: 1, hn: { f: 0, a: 0, v2: 0 }, sitz: [], wz: Date.now() });
-const neuesSpiel = (alt = {}) => ({ v: 1, gen: alt.gen || 0, ton: alt.ton ?? true, menge: 1, offen: 0, sp: 0, aus: alt.aus || {}, zu: alt.zu || [], andere: {}, turbo: 0, pause: 0, zeit: Date.now(), ...frischeWelt(0) });
+const frischeWelt = (w, r = 0) => ({ w, r, geld: 0, verdient: 0, f: [neueEtage()], a: neuerAufzug(), v2: neuerVerkauf(), mg: [], nid: 1, hn: { f: 0, a: 0, v2: 0 }, sitz: [], wz: Date.now() });
+const neuesSpiel = (alt = {}) => ({ v: 2, gen: alt.gen || 0, ton: alt.ton ?? true, menge: 1, offen: 0, sp: 0, aus: alt.aus || {}, zu: alt.zu || [], andere: {}, zahlen: alt.zahlen ?? true, turbo: 0, pause: 0, zeit: Date.now(), ...frischeWelt(0) });
 let S = neuesSpiel();
 const rang = s => [s.gen, s.offen, s.sp, s.f.length, s.verdient];
 const weiter = (a, b) => { const x = rang(a), y = rang(b); for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] > y[i]; return a.zeit > b.zeit; };
-const gueltig = s => s && s.v === 1 && Number.isInteger(s.w) && s.w >= 0 && Array.isArray(s.f) && s.f.length && s.f.length <= N && Number.isFinite(s.geld) && s.a && s.v2;
+const gueltig = s => s && (s.v === 1 || s.v === 2) && Number.isInteger(s.w) && s.w >= 0 && Array.isArray(s.f) && s.f.length && s.f.length <= N && Number.isFinite(s.geld) && s.a && s.v2;
 const posten = s => [...s.f.map(o => ['f', o]), ['a', s.a], ['v2', s.v2]];
 const PLATZARTEN = ['f', 'a', 'v2'];
 // Aussehen: S.aus = eigene Änderungen, S.zu = ausgeschaltete (die ersten zehn sind immer dabei). Fähigkeit und Aussehen hängen nicht zusammen.
@@ -38,6 +22,7 @@ const zufallsLook = s => { const l = LOOKS.map((_, i) => i).filter(i => i < FEST
 const lookVon = n => S.aus[n] ? { ...LOOKS[n], ...S.aus[n] } : LOOKS[n];
 const chefName = c => lookVon(c.n).name;
 const neuerChef = (s, z, kp) => { const m = { id: s.nid++, z, r: wuerfle(), fa: wuerfleFaehig(), n: zufallsLook(s), kp, an: 0, cd: 0 }; s.mg.push(m); return m; };
+let umgestellt = false;                             // Stand aus der Zeit vor den Köchen: Hinweis zeigen
 const nachruesten = s => {
   if (s.offen === undefined) {                       // Stand der ersten Fassung: „Manager ja/nein“, Welten nur nacheinander
     const runde = Math.floor(s.w / WELTZAHL); s.w %= WELTZAHL; Object.assign(s, { r: runde * WELTZAHL, offen: runde ? 9 : s.w, sp: 0, andere: {}, mg: [], nid: 1, hn: { f: 0, a: 0, v2: 0 }, sitz: [], wz: s.zeit });
@@ -50,8 +35,9 @@ const nachruesten = s => {
   for (const x of [s, ...Object.values(s.andere)]) {
     x.mg = x.mg.filter(m => m && Number.isInteger(m.id) && SELTEN[m.r] && FAEHIG[m.fa] && PLATZARTEN.includes(m.z) && LOOKS[m.n] && Number.isFinite(m.kp));
     for (const [z, o] of posten(x)) if (!x.mg.some(m => m.id === o.m && m.z === z)) o.m = 0;
+    if (pruefeWelt(x)) umgestellt = true;
   }
-  return s;
+  s.v = 2; s.zahlen ??= true; return s;
 };
 let wolke = null, wolkeBereit = false, wolkeZuletzt = 0;
 const sichern = (auchWolke) => {
@@ -91,7 +77,10 @@ const mensch = (n, kleid = 'var(--uni)', muetze = true) => {
   ${muetze ? '<path d="M7.500 8Q7 0 16 0T24.500 8Z" fill="var(--acc)"/><rect x="6" y="7" width="20" height="3" rx="1.500" fill="var(--decke)"/>' : ''}
   <circle cx="13" cy="13" r="1.200" fill="#241812"/><circle cx="19" cy="13" r="1.200" fill="#241812"/><path d="M13 16.500Q16 19 19 16.500" fill="none" stroke="#241812" stroke-width="1.300" stroke-linecap="round"/></svg>`;
 };
-const MASCHINE = `<svg viewBox="0 0 70 68" aria-hidden="true"><rect x="46" y="0" width="10" height="16" fill="#66707a"/><rect x="44" y="0" width="14" height="4" rx="2" fill="#8b959e"/><path d="M8 20Q8 12 16 12H70V68H8Z" fill="var(--uni)"/><path d="M8 20Q8 12 16 12H22V68H8Z" fill="#fff3"/><rect x="8" y="58" width="62" height="10" fill="#0004"/><rect x="19" y="18" width="40" height="38" rx="8" fill="#0005"/><rect x="21" y="19" width="36" height="35" rx="7" fill="#fff"/><path d="M0 42H12V58H0Z" fill="#66707a"/><path d="M0 42H12V46H0Z" fill="#8b959e"/><circle cx="64" cy="24" r="3" fill="var(--acc)"/><circle cx="64" cy="34" r="3" fill="#fff8"/></svg>`;
+// Halbroboter: rechte Seite aus Metall. Roboter: ganz aus Metall.
+const arbeiter = (art, n) => art === 0 ? mensch(n) : art === 1 ? mensch(n).replace('</svg>', '<path d="M16 19H20Q25 19 25 24V38H16Z" fill="#a9b5bf"/><rect x="23" y="22" width="6" height="13" rx="2" fill="#8b99a5"/><circle cx="26" cy="35.500" r="3" fill="#4aa8f0"/><rect x="17" y="35" width="6" height="10" rx="1.500" fill="#8b99a5"/><path d="M16 9.500H24.400Q25 16 20.500 19.300Q18.500 20.600 16 20.500Z" fill="#a9b5bf"/><circle cx="19.500" cy="13" r="2.400" fill="#241812"/><circle cx="19.500" cy="13" r="1.300" fill="#ff4a30"/><circle cx="18.500" cy="28" r="1.200" fill="#4aa8f0"/></svg>')
+  : '<svg class="mensch" viewBox="0 0 32 46" aria-hidden="true"><path d="M16 5V1.500" stroke="#5d6975" stroke-width="1.600"/><circle cx="16" cy="1.800" r="1.800" fill="#ff4a30"/><rect x="6" y="4.500" width="20" height="14" rx="4" fill="#c2ced8"/><rect x="6" y="4.500" width="6" height="14" rx="3" fill="#fff6"/><rect x="8.500" y="8" width="15" height="7" rx="3" fill="#241812"/><circle cx="12.500" cy="11.500" r="1.900" fill="#50dcff"/><circle cx="19.500" cy="11.500" r="1.900" fill="#50dcff"/><rect x="14" y="18" width="4" height="3" fill="#5d6975"/><rect x="5" y="20.500" width="22" height="17" rx="4" fill="#a9b5bf"/><rect x="5" y="20.500" width="6" height="17" rx="3" fill="#fff5"/><rect x="11" y="24" width="10" height="7" rx="2" fill="var(--uni)"/><circle cx="16" cy="27.500" r="1.800" fill="#50dcff"/><rect x="1" y="22" width="4.500" height="12" rx="2" fill="#7d8b97"/><rect x="26.500" y="22" width="4.500" height="12" rx="2" fill="#7d8b97"/><rect x="7" y="37.500" width="18" height="7" rx="3.500" fill="#4a545e"/><circle cx="11" cy="41" r="1.500" fill="#a9b5bf"/><circle cx="16" cy="41" r="1.500" fill="#a9b5bf"/><circle cx="21" cy="41" r="1.500" fill="#a9b5bf"/></svg>';
+const PFEIL = '<svg class="pfeil" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1L19 11H13.500V21H6.500V11H1Z"/></svg>';
 const MUSTER = {
   kachel: 'conic-gradient(var(--wand2) 25%,#0000 0 50%,var(--wand2) 0 75%,#0000 0) 0 0/28px 28px',
   streifen: 'repeating-linear-gradient(90deg,var(--wand2) 0 16px,#0000 16px 38px)',
@@ -114,13 +103,7 @@ const haus = w => { const b = 172, st = 8, s = b / st;
   <rect x="62" y="70" width="92" height="40" rx="3" fill="#ffe9a6"/><path d="M62 70H96L74 110H62Z" fill="#fff9"/><rect x="58" y="108" width="100" height="8" rx="2" fill="var(--decke)"/></svg><div class="dach">${bild(w, 0)}</div>`; };
 
 /* ---------- Manager: Wirkung ---------- */
-const platz = (z, i) => z === 'f' ? S.f[i] : S[z];
-const chef = o => o.m ? S.mg.find(m => m.id === o.m) : null;
-const wirkt = (o, art) => { const c = chef(o); return c && c.an > 0 && FAEHIG[c.fa].art === art ? 1 + staerke(c) : 1; };
-const etageJetzt = (i, aktiv = true) => leistung(i, S.f[i].l) * (aktiv ? wirkt(S.f[i], 'tempo') * wirkt(S.f[i], 'menge') : 1);
-const wegJetzt = (z, aktiv = true) => wegLeistung(S[z].l) * (aktiv ? wirkt(S[z], 'tempo') * wirkt(S[z], 'menge') : 1);
-// Geld-Fähigkeit: Aufzug und Verkauf zählen voll, eine Etage nach ihrem Anteil an der Produktion
-const geldFaktor = () => { let ges = 0, mehr = 0; S.f.forEach((f, i) => { const x = etageJetzt(i); ges += x; mehr += x * (wirkt(f, 'geld') - 1); }); return (1 + mehr / ges) * wirkt(S.a, 'geld') * wirkt(S.v2, 'geld'); };
+const platz = (z, i) => platzIn(S, z, i), chef = o => chefVon(S, o);
 const zuender = c => { if (c.an > 0 || c.cd > 0) return false; c.an = dauer(c); return true; };
 function chefUhr(dt) {
   for (const [, o] of posten(S)) { const c = chef(o); if (c && c.r >= AUTO_AB) zuender(c); }
@@ -132,50 +115,62 @@ let ausV = 0;                                       // zählt Änderungen am Aus
 const ortName = (z, i) => z === 'f' ? wort(i) : z === 'a' ? 'Aufzug' : 'Verkauf';
 
 /* ---------- Kaufen ---------- */
-const paket = (grund, l, menge = S.menge) => {     // {n, summe} für die gewählte Menge
-  if (menge !== 'max') { let s = 0; for (let k = 0; k < menge; k++) s += preis(grund(l + k)); return { n: menge, s }; }
-  let n = 0, s = 0; while (n < 500) { const p = preis(grund(l + n)); if (s + p > S.geld) break; s += p; n++; }
-  return n ? { n, s } : { n: 1, s: preis(grund(l)) };
-};
 const zahle = p => { if (S.geld < p) { klang(170, .1, 'square', 120); return false; } S.geld -= p; return true; };
 const melde = t => { const m = $('meldung'); m.textContent = t; m.classList.add('da'); clearTimeout(melde.t); melde.t = setTimeout(() => m.classList.remove('da'), 2200); };
 const wort = i => WELTEN[S.w % WELTZAHL].p[i][0].replace(/\u00ad/g, '');
 
-function ausbau(ziel, i) {
-  const o = ziel === 'f' ? S.f[i] : S[ziel], p = paket(ziel === 'f' ? etagenPreis(i) : wegPreis, o.l);
-  if (!zahle(p.s)) return;
-  const vor = stufenBonus(o.l); o.l += p.n; klang(520, .08, 'triangle', 780);
-  if (ziel === 'f') { const f = stufenBonus(o.l) / vor; if (f > 1) { melde(`${wort(i)} erreicht Lv. ${o.l}: Leistung ×${f}`); fanfare(); mannschaft(i); } }
-  anzeige();
+const artName = (z, art) => art === 1 ? 'Halbroboter' : art === 2 ? 'Roboter' : z === 'f' ? BERUF[S.w] : 'Träger';
+// Beschriftung: was der nächste Ausbau bringt
+const ausbauText = (z, i, was) => {
+  const o = platz(z, i);
+  if (was === 'b') { const n = (z === 'f' ? KISTENPLATZ : z === 'a' ? AUFZUG : LAGER)[o.b]; return n ? `${z === 'a' ? 'Kabine' : 'Kiste'}: ${n}` : null; }
+  const n = naechster(o.l); return n ? `${n.neu && n.nr > 1 && !n.art ? 'Neu: ' : ''}${artName(z, n.art)} ${n.nr}` : null;
+};
+function ausbau(z, i, was) {
+  const o = platz(z, i), p = paket(S, z, i, was, S.menge); if (!p || !zahle(p.s)) return;
+  const neu = was === 'l' && naechster(o.l)?.neu; o[was] += p.n; if (neu) fanfare(); else klang(520, .08, 'triangle', 780);
+  mannschaft(); anzeige();
 }
 function freischalten() {
-  const i = S.f.length; if (i >= N || !zahle(preis(freiPreis(i)))) return;
+  const i = S.f.length; if (i >= N) return reiseFrage(); if (!zahle(kosten(freiPreis(i)))) return;
   const frueher = S.sitz[i], frei = reserve('f').some(m => m.id === frueher);   // nach einem Neustart kehrt der frühere Manager zurück
-  S.f.push({ l: 1, m: frei ? frueher : 0, t: -1, k: 0 }); fanfare(); melde(`Stufe ${i + 1}: Du produzierst jetzt ${wort(i)}`);
+  S.f.push(neueEtage(frei ? frueher : 0)); fanfare(); melde(`Stufe ${i + 1}: Du produzierst jetzt ${wort(i)}`);
   bauEtage(i); bauNaechste(); kopf(); anzeige(); sichern(true);
 }
 
 /* ---------- Aufbau der Seite ---------- */
 const E = [];   // Elemente je Etage
 const W = () => S.w % WELTZAHL;
-const mannschaft = i => { const n = 1 + (S.f[i].l >= 10) + (S.f[i].l >= 50); if (E[i].n !== n) { E[i].n = n; E[i].crew.innerHTML = [...Array(n)].map((_, k) => mensch(i * 2 + k)).join(''); } };
+const teamKey = l => team(l).map(u => u.art).join('');
+const VIELE = [0, 1, 2, 3, 4];
+// Arbeiter und Träger neu aufstellen, wenn sich das Team geändert hat
+function mannschaft() {
+  S.f.forEach((f, i) => { const e = E[i], k = teamKey(f.l); if (!e || e.team === k) return; e.team = k;
+    e.crew.innerHTML = team(f.l).map((u, n) => `<div class="mann art${u.art}">${arbeiter(u.art, i * 2 + n)}<div class="werk">${bild(W(), i)}</div><i class="fort"><u></u></i></div>`).join('');
+    e.mann = [...e.crew.children].map(d => ({ d, u: d.querySelector('u'), vor: -1 })); });
+  const k = teamKey(S.v2.l); if (boten.team === k) return; boten.team = k;
+  $('boten').innerHTML = team(S.v2.l).map((u, n) => `<div class="bote" style="bottom:${12 - n * 2}px;z-index:${3 + n}">${arbeiter(u.art, 1 + n * 3)}<div class="last"></div><b class="zahl"></b></div>`).join('');
+  boten.l = [...$('boten').children].map(d => ({ d, last: d.querySelector('.last'), b: d.querySelector('b'), art: -1 }));
+}
+const boten = { team: '', l: [] };
+const kaufKnopf = was => `<button class="kauf" data-was="${was}">${PFEIL}<span><small></small><b></b></span></button>`;
+const kaufTeile = d => [...d.querySelectorAll('.kauf')].map(k => ({ k, was: k.dataset.was, n: k.querySelector('small'), p: k.querySelector('b') }));
 function bauEtage(i) {
   const d = document.createElement('div'); d.className = 'etage';
-  d.innerHTML = `<div class="szene"><div class="name">${WELTEN[W()].p[i][0]}</div>
-    <div class="arbeiter"></div><div class="masch">${MASCHINE}${bild(W(), i)}</div><div class="band"></div>${'x'.repeat(3).replace(/x/g, `<div class="ware">${bild(W(), i)}</div>`)}
-    <div class="stapel">${bild(W(), i)}</div><div class="kiste"><b></b></div>
+  d.innerHTML = `<div class="szene"><div class="name">${WELTEN[W()].p[i][0]}</div><div class="crew"></div><div class="theke"></div>
+    <div class="stapel">${VIELE.map(() => bild(W(), i)).join('')}</div><div class="kiste"><b></b></div>
     <button class="druck" aria-label="${wort(i)} herstellen"><span class="tipp">Tippen!</span></button><div class="posten"></div></div>
-    <div class="pult"><h3></h3><div><div class="bis"><i></i></div><small></small></div><button class="kauf"><small></small><span></span></button></div><span class="eng">Engpass</span>`;
+    <div class="pult"><p></p>${kaufKnopf('l')}${kaufKnopf('b')}</div>`;
   $('etagen').append(d);
-  const q = s => d.querySelector(s), e = E[i] = { d, szene: q('.szene'), crew: q('.arbeiter'), ware: [...d.querySelectorAll('.ware')], stapel: q('.stapel'), kiste: q('.kiste b'), druck: q('.druck'), posten: q('.posten'), lv: q('.pult h3'), bis: q('.bis i'), rate: q('.pult div small'), kauf: q('.kauf'), kaufN: q('.kauf small'), kaufP: q('.kauf span') };
-  e.druck.onclick = () => { const f = S.f[i]; if (f.t < 0) f.t = 0; else f.t += .13; klang(300 + i * 30, .05); };
-  e.kauf.onclick = () => ausbau('f', i);
-  mannschaft(i);
+  const q = s => d.querySelector(s), e = E[i] = { d, szene: q('.szene'), crew: q('.crew'), stapel: [...q('.stapel').children], kiste: q('.kiste b'), kasten: q('.kiste'), druck: q('.druck'), posten: q('.posten'), info: q('.pult p'), kauf: kaufTeile(d), mann: [], team: '' };
+  e.druck.onclick = () => { if (tippe(S, 'f', i)) klang(300 + i * 30, .05); else if (!S.f[i].m && S.f[i].k + 1 > kap.f(S, i)) melde('Die Kiste ist voll. Schick den Aufzug los oder kauf eine größere Kiste.'); };
+  for (const k of e.kauf) k.k.onclick = () => ausbau('f', i, k.was);
+  mannschaft();
 }
 function bauNaechste() {
   const i = S.f.length, w = W(), z = $('naechste');
   if (i < N) {
-    z.innerHTML = `<div class="bau"><div class="oben"><div>${bild(w, i)}</div><div><h3>Stufe ${i + 1}: ${WELTEN[w].p[i][0]}</h3><p>Neue Etage mit fünffacher Grundleistung</p></div></div>
+    z.innerHTML = `<div class="bau"><div class="oben"><div>${bild(w, i)}</div><div><h3>Stufe ${i + 1}: ${WELTEN[w].p[i][0]}</h3><p>Bringt ${zahl(stueckpreis(i) * tempo())} pro Stück</p></div></div>
       <button class="gross" id="frei"><i></i><span></span></button>${i < N - 1 ? `<div class="bald" aria-label="Weitere Stufen">${[...Array(N - i - 1)].map((_, k) => bild(w, i + 1 + k)).join('')}</div>` : ''}</div>`;
     $('frei').onclick = freischalten;
   } else {
@@ -202,47 +197,23 @@ function bauWelt() {
   const w = W(), c = WELTEN[w].c; farben(document.documentElement, c); document.documentElement.style.setProperty('--muster', MUSTER[WELTEN[w].muster]);
   $('ferne').style.backgroundImage = fernbild(w); $('laden').innerHTML = haus(w);
   $('kunden').innerHTML = [7, 4, 1].map((n, i) => mensch(n, ['#2f7fb5', '#e8a13a', '#5a9e4b'][i], false)).join('');
-  $('bote').innerHTML = mensch(1) + `<div class="last">${bild(w, 0)}</div>`;
-  $('kabine').innerHTML = mensch(2) + `<div class="last">${bild(w, 0)}</div><b></b><span class="tipp">Tippen!</span>`;
-  $('buero').innerHTML = [['a', 'Aufzug'], ['v2', 'Verkauf']].map(([k, n]) => `<div class="pult" id="p-${k}"><span class="eng">Engpass</span><h3>${n}<span></span></h3><p></p><div class="posten"></div><button class="kauf"><small></small><span></span></button></div>`).join('');
-  for (const k of ['a', 'v2']) { const q = s => $('p-' + k).querySelector(s); pult[k] = { d: $('p-' + k), lv: q('h3 span'), rate: q('p'), posten: q('.posten'), kauf: q('.kauf'), kaufN: q('.kauf small'), kaufP: q('.kauf span') };
-    pult[k].kauf.onclick = () => ausbau(k); }
+  boten.team = '';
+  $('kabine').innerHTML = mensch(2) + `<div class="last"></div><b></b><span class="tipp">Tippen!</span>`;
+  $('buero').innerHTML = [['a', 'Aufzug'], ['v2', 'Verkauf']].map(([k, n]) => `<div class="pult" id="p-${k}"><h3>${n}<span class="eng">Engpass</span></h3><p></p><div class="posten"></div>${k === 'a' ? kaufKnopf('b') : kaufKnopf('l') + kaufKnopf('b')}</div>`).join('');
+  for (const k of ['a', 'v2']) { const q = s => $('p-' + k).querySelector(s); pult[k] = { d: $('p-' + k), info: q('p'), posten: q('.posten'), kauf: kaufTeile($('p-' + k)) };
+    for (const x of pult[k].kauf) x.k.onclick = () => ausbau(k, 0, x.was); }
+  kabArt = -1;
   E.length = 0; $('etagen').innerHTML = ''; S.f.forEach((_, i) => bauEtage(i));
-  bauNaechste(); kopf(); anzeige();
+  mannschaft(); bauNaechste(); kopf(); anzeige();
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c.erde);
 }
 
 /* ---------- Simulation ---------- */
-const TAKT = 3;
-let verkauft = 0;
-const fahrt = () => { const n = S.f.length, v = 1.4 + .3 * n; return { n, v, T: 2 * n / v + .6 }; };
-function schritt(dt) {
-  S.f.forEach((f, i) => {
-    if (f.t < 0 && f.m) f.t = 0;
-    if (f.t >= 0) { f.t += dt * wirkt(f, 'tempo') / TAKT; if (f.t >= 1) { f.k += leistung(i, f.l) * wirkt(f, 'menge') * TAKT; f.t = f.m ? f.t % 1 : -1; } }
-  });
-  const a = S.a, { n, v, T } = fahrt(), kap = wegLeistung(a.l) * T * wirkt(a, 'menge'), da = dt * wirkt(a, 'tempo');
-  if (a.d === 0 && a.m && S.f.some(f => f.k > 0)) a.d = 1;
-  if (a.d === 1) {
-    const alt = a.p; a.p = Math.min(n, a.p + v * da);
-    for (let i = 0; i < n; i++) if (i + 1 > alt && i + 1 <= a.p + 1e-9) { const x = Math.min(S.f[i].k, kap - a.last); a.last += x; S.f[i].k -= x; }
-    if (a.p >= n || a.last >= kap * .9999) a.d = 2;
-  } else if (a.d === 2) { a.p -= v * da; if (a.p <= 0) { a.p = 0; a.d = 3; a.t = .6; } }
-  else if (a.d === 3) { a.t -= da; if (a.t <= 0) { S.v2.lager += a.last; a.last = 0; a.d = 0; } }
-  const k = S.v2, vk = wegLeistung(k.l) * TAKT * wirkt(k, 'menge');
-  if (k.t < 0 && k.m && k.lager > 0) k.t = 0;
-  if (k.t === 0 && !k.last) { k.last = Math.min(k.lager, vk); k.lager -= k.last; }
-  if (k.t >= 0) {
-    k.t += dt * wirkt(k, 'tempo') / TAKT;
-    if (k.t >= .5 && k.last) { const g = k.last * tempo() * geldFaktor(); S.geld += g; S.verdient += g; verkauft += g; k.last = 0; k.fertig = 1; }
-    if (k.t >= 1) { k.t = k.m && k.lager > 0 ? 1e-9 : -1; if (k.t > 0) { k.last = Math.min(k.lager, vk); k.lager -= k.last; } }
-  }
-}
-// auto = nur was ohne Tippen läuft, ohne zeitweise Fähigkeiten (für Abwesenheit)
-const fluss = auto => ({ p: S.f.reduce((s, f, i) => s + (f.m || !auto ? etageJetzt(i, !auto) : 0), 0), a: S.a.m || !auto ? wegJetzt('a', !auto) : 0, v2: S.v2.m || !auto ? wegJetzt('v2', !auto) : 0 });
-const einkommen = auto => { const x = fluss(auto); return Math.min(x.p, x.a, x.v2) * tempo() * (auto ? 1 : geldFaktor()); };
+let verkauft = 0, kabArt = -1;
+const schritt = dt => verkauft += schrittVon(S, dt);
 function abwesend(sek) {
-  sek = Math.min(sek, 8 * 3600); const g = einkommen(true) * sek; if (sek < 60 || g < 1) return;
+  // wer weg ist, verdient ein Viertel, sonst spielt sich die Welt im Schlaf durch
+  sek = Math.min(sek, 8 * 3600); const g = einkommen(true) * sek * .25; if (sek < 60 || g < 1) return;
   S.geld += g; S.verdient += g;
   const h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60);
   $('offtext').textContent = `Deine Manager haben ${h ? h + ' Std. ' : ''}${m} Min. weitergearbeitet und verdient:`;
@@ -254,34 +225,46 @@ const setze = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 const klasse = (el, k, an) => { if (el.classList.contains(k) !== an) el.classList.toggle(k, an); };
 function anzeige() {
   setze($('stand'), zahl(S.geld)); setze($('rate'), `${zahl(einkommen(false) * (S.turbo > 0 ? 2 : 1))} pro Sek.`);
-  const x = fluss(false), min = Math.min(x.p, x.a, x.v2), t = tempo();
-  const knopf = (e, grund, o) => { const p = paket(grund, o.l); setze(e.kaufN, `+${p.n} Lv.`); setze(e.kaufP, zahl(p.s)); klasse(e.kauf, 'geht', S.geld >= p.s); };
-  for (const k of ['a', 'v2']) { const e = pult[k], o = S[k]; setze(e.lv, `Lv. ${o.l}`); setze(e.rate, `${zahl(wegJetzt(k) * t)}/s`); knopf(e, wegPreis, o); postenZeigen(e.posten, k);
-    klasse(e.d, 'istengpass', x[k] === min && x[k] < x.p && (k === 'a' || x.a !== x.v2)); }
-  S.f.forEach((f, i) => { const e = E[i]; setze(e.lv, `Lv. ${f.l}`); setze(e.rate, `${zahl(etageJetzt(i) * t)}/s`);
-    const bis = MEILEN.find(m => m > f.l) || f.l, ab = [...MEILEN].reverse().find(m => m <= f.l) || 0; e.bis.style.width = `${bis > ab ? (f.l - ab) / (bis - ab) * 100 : 100}%`;
-    knopf(e, etagenPreis(i), f); setze(e.kiste, zahl(f.k * t)); postenZeigen(e.posten, 'f', i);
-    e.stapel.style.transform = `translateY(${f.k > 0 ? -Math.min(8, 2 + Math.log10(1 + f.k / leistung(i, f.l)) * 4) : 30}px)`; });
-  // Etagen sind der Engpass, wenn Aufzug und Verkauf mehr schaffen: markiere die neueste
-  E.forEach((e, i) => klasse(e.d, 'istengpass', i === S.f.length - 1 && x.p === min && x.p < x.a && !!S.a.m && !!S.v2.m));
-  const fr = $('frei'); if (fr) { const p = preis(freiPreis(S.f.length)); klasse(fr, 'geht', S.geld >= p); setze(fr.lastChild, `Freischalten für ${zahl(p)}`); fr.firstChild.style.width = Math.min(100, S.geld / p * 100) + '%'; }
-  setze($('lagerwert'), zahl(S.v2.lager * t)); setze($('kabine').querySelector('b'), zahl(S.a.last * t));
+  const eng = engpass(S), komma1 = x => x.toFixed(1).replace('.', ',');
+  const knoepfe = (l, z, i) => { for (const k of l) { const p = paket(S, z, i, k.was, S.menge), text = p && ausbauText(z, i, k.was); setze(k.n, text || 'Fertig'); setze(k.p, p ? (p.n > 1 ? `${p.n}× ` : '') + zahl(p.s) : 'ausgebaut'); klasse(k.k, 'geht', !!p && S.geld >= p.s); klasse(k.k, 'fertig', !p); } };
+  setze(pult.a.info, `${komma1(aufzugRate(S))}/s, dabei ${summe(S.a.last)}/${kap.a(S)}`); setze(pult.v2.info, `${komma1(verkaufRate(S))}/s, Kiste ${summe(S.v2.lager)}/${kap.v2(S)}`);
+  for (const k of ['a', 'v2']) { knoepfe(pult[k].kauf, k, 0); postenZeigen(pult[k].posten, k); klasse(pult[k].d, 'istengpass', eng === k); }
+  S.f.forEach((f, i) => { const e = E[i], t = team(f.l), gleich = t.filter(u => u.art === t[0].art).length, voll = f.k >= kap.f(S, i);
+    setze(e.info, `${gleich}× ${artName('f', t[0].art)}, ${komma1(etageRate(S, i))}/s`); knoepfe(e.kauf, 'f', i); postenZeigen(e.posten, 'f', i);
+    setze(e.kiste, S.zahlen ? `${f.k}/${kap.f(S, i)}` : ''); klasse(e.kasten, 'voll', voll && S.zahlen); e.stapel.forEach((b, n) => b.style.opacity = f.k > n ? 1 : 0); });
+  const i = S.f.length, ende = i >= N, p = ende ? 0 : kosten(freiPreis(i)), geht = S.geld >= p;
+  const fr = $('frei'); if (fr) { klasse(fr, 'geht', geht); setze(fr.lastChild, `Freischalten für ${zahl(p)}`); fr.firstChild.style.width = Math.min(100, S.geld / p * 100) + '%'; }
+  if (naechst.i !== `${S.w}-${i}`) { naechst.i = `${S.w}-${i}`; naechst.ging = geht; $('naechst').firstElementChild.innerHTML = bild(W(), ende ? 0 : i); }
+  setze($('naechst').querySelector('b'), ende ? 'Stufe 10 geschafft!' : `Neue Etage: ${wort(i)}`); setze($('naechst').querySelector('small'), ende ? 'Weiter geht es hier' : zahl(p)); klasse($('naechst'), 'geht', geht);
+  $('naechst').lastElementChild.style.width = (p ? Math.min(100, S.geld / p * 100) : 100) + '%';
+  if (geht && !naechst.ging && !ende) melde(`Du kannst jetzt ${wort(i)} freischalten!`); naechst.ging = geht;
+  const n = summe(S.v2.lager); setze($('lagerwert'), S.zahlen ? `${n}/${kap.v2(S)}` : ''); klasse($('lagerwert'), 'voll', n >= kap.v2(S)); setze($('kabine').querySelector('b'), S.zahlen ? `${summe(S.a.last)}/${kap.a(S)}` : '');
   setze($('menge').lastChild, S.menge === 'max' ? 'Max' : '×' + S.menge);
   const tb = $('turbo'); setze(tb.children[1], S.turbo > 0 ? 'Läuft noch' : S.pause > 0 ? 'Wieder in' : 'Stoßzeit');
   setze(tb.children[2], S.turbo > 0 ? `${Math.ceil(S.turbo)} s` : S.pause > 0 ? `${Math.floor(S.pause / 60)}:${String(Math.ceil(S.pause) % 60).padStart(2, '0')}` : 'Tempo ×2');
   tb.firstChild.style.transform = `scaleX(${S.turbo > 0 ? S.turbo / 60 : S.pause > 0 ? 1 - S.pause / 240 : 1})`;
   if ($('dchef').open) chefKnoepfe();
 }
-let H = 122, H0 = 180, weg = 200, bandweite = [];
-function masse() { const e = E[0]; H = e.d.offsetHeight; H0 = $('buero').offsetHeight; weg = $('laden').offsetLeft + 4; $('schacht').style.height = H0 + H * S.f.length + 'px'; const b = e.szene.offsetWidth; bandweite = [38, b - 74]; }
+const naechst = { i: '', ging: true };
+let H = 132, H0 = 226, weg = 200;
+function masse() { H = E[0].d.offsetHeight; H0 = $('buero').offsetHeight; weg = $('laden').offsetLeft + 4; $('schacht').style.height = H0 + H * S.f.length + 'px'; }
+const obersteWare = l => { for (let i = N - 1; i >= 0; i--) if (l[i] > 0) return i; return -1; };
+// Fertiges Stück hüpft vom Arbeitsplatz in die Kiste
+function flug(e, mann, i) {
+  if (ruhig || e.szene.querySelectorAll('.flug').length > 5) return;
+  const d = document.createElement('div'), x = e.crew.offsetLeft + mann.d.offsetLeft + mann.d.offsetWidth / 2 - 13; d.className = 'flug'; d.innerHTML = bild(W(), i); e.szene.append(d);
+  d.animate([{ transform: `translate(${x}px,0)` }, { transform: `translate(${(x + 14) / 2}px,-26px)`, offset: .5 }, { transform: 'translate(16px,-6px)' }], { duration: 480, easing: 'ease-in-out' }).onfinish = () => d.remove();
+}
 function male() {
-  S.f.forEach((f, i) => { const e = E[i], an = f.t >= 0; klasse(e.szene, 'laeuft', an); klasse(e.druck, 'ruht', !an && !f.m);
-    e.ware.forEach((w, k) => { const u = an && k < e.n ? (f.t - .3 - k * .12) / .46 : -1, da = u > 0 && u < 1; w.style.opacity = da ? 1 : 0; if (da) w.style.transform = `translate(${bandweite[1] + (bandweite[0] - bandweite[1]) * u}px,${u > .85 ? -(1 - Math.abs(u - .92) / .08) * 9 : 0}px)`; }); });
-  const a = S.a, y = a.p < 1 ? a.p * H0 : H0 + (a.p - 1) * H; $('kabine').style.transform = `translateY(${y}px)`; $('seil').style.transform = `scaleY(${(y + 30) / (H0 + H * S.f.length)})`;
-  $('kabine').querySelector('.last').style.opacity = a.last > 0 ? 1 : 0; klasse($('kabine'), 'ruht', a.d === 0 && !a.m && S.f.some(f => f.k > 0));
-  const k = S.v2, hin = k.t < 0 ? 0 : k.t < .5 ? k.t * 2 : 2 - k.t * 2; const b = $('bote');
-  b.style.transform = `translate(${40 + (weg - 40) * hin}px,${k.t >= 0 && !ruhig ? -Math.abs(Math.sin(k.t * 30)) * 3 : 0}px)`; b.lastChild.style.opacity = k.last > 0 ? 1 : 0;
-  klasse($('tippladen'), 'ruht', k.t < 0 && !k.m && k.lager > 0);
+  S.f.forEach((f, i) => { const e = E[i]; klasse(e.druck, 'ruht', !f.m && wartet(S, 'f', i));
+    e.mann.forEach((m, k) => { const t = f.c[k], an = t >= 0; klasse(m.d, 'laeuft', an); m.u.style.transform = `scaleX(${an ? Math.min(1, t) : 0})`; if (m.vor > .6 && t < m.vor - .3) flug(e, m, i); m.vor = t; }); });
+  const a = S.a, y = a.p < 1 ? a.p * H0 : H0 + (a.p - 1) * H, kab = $('kabine'); kab.style.transform = `translateY(${y}px)`; $('seil').style.transform = `scaleY(${(y + 30) / (H0 + H * S.f.length)})`;
+  const art = obersteWare(a.last); if (art !== kabArt) { kabArt = art; kab.querySelector('.last').innerHTML = art < 0 ? '' : bild(W(), art); }
+  klasse(kab, 'ruht', !a.m && wartet(S, 'a'));
+  const s = S.v2; boten.l.forEach((b, k) => { const t = s.c[k], h = t < 0 ? 0 : t <= 1 ? t : Math.max(0, 1 - (t - 1) / RUECKWEG), hat = t >= 0 && s.n[k] > 0, von = 42 + k * 9;
+    b.d.style.transform = `translate(${von + (weg + k * 9 - von) * h}px,${t >= 0 && !ruhig ? -Math.abs(Math.sin(t * 24 + k)) * 3 : 0}px)`;
+    const x = hat ? s.art[k] : -1; if (x !== b.art) { b.art = x; b.last.innerHTML = x < 0 ? '' : bild(W(), x); } setze(b.b, hat && S.zahlen ? '×' + s.n[k] : ''); });
+  klasse($('tippladen'), 'ruht', !s.m && wartet(S, 'v2'));
   if (verkauft) { const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+' + zahl(verkauft); p.style.cssText = `left:${weg - 10}px;bottom:78px`; verkauft = 0; $('platz').append(p); setTimeout(() => p.remove(), 1100); }
 }
 
@@ -298,7 +281,7 @@ function postenZeigen(el, z, i = 0) {
     if (c) el.children[1].onclick = () => faehigStart(z, i);
   }
   if (c) { const b = el.children[1]; setze(b.lastChild, c.an > 0 ? uhr(c.an) : c.cd > 0 ? uhr(c.cd) : ''); klasse(b, 'an', c.an > 0); klasse(b, 'bereit', !c.an && !c.cd); }
-  else { const frei = reserve(z).length, p = preis(anwerbPreis(z)); setze(el.firstChild.lastChild, frei ? 'einsetzen' : zahl(p)); klasse(el.firstChild, 'geht', !!frei || S.geld >= p); }
+  else { const frei = reserve(z).length, p = anwerbPreis(S, z); setze(el.firstChild.lastChild, frei ? 'einsetzen' : zahl(p)); klasse(el.firstChild, 'geht', !!frei || S.geld >= p); }
 }
 function faehigStart(z, i) {
   const c = chef(platz(z, i)); if (!c) return;
@@ -328,7 +311,7 @@ function chefMalen() {
   $('bestens').hidden = !S.mg.length || !andere.length; chefKnoepfe();
 }
 function chefKnoepfe() {
-  const [z, i] = wo, c = chef(platz(z, i)), p = preis(anwerbPreis(z));
+  const [z, i] = wo, c = chef(platz(z, i)), p = anwerbPreis(S, z);
   if (c) { const b = $('chefstart'); setze(b, c.an > 0 ? `Fähigkeit läuft: ${uhr(c.an)}` : c.cd > 0 ? `Erholt sich: ${uhr(c.cd)}` : `${faehigName(c)} starten`); b.disabled = c.an > 0 || c.cd > 0; }
   setze($('anwerben').lastChild, `Glücksrad drehen für ${zahl(p)}`); klasse($('anwerben'), 'geht', S.geld >= p);
 }
@@ -342,7 +325,7 @@ function bestens() {                                // beste Manager auf die wer
 }
 let rad = null;
 function anwerben() {
-  const [z, i] = wo, kp = preis(anwerbPreis(z)); if (!zahle(kp)) return;
+  const [z, i] = wo, kp = anwerbPreis(S, z); if (!zahle(kp)) return;
   S.hn[z]++; const c = neuerChef(S, z, kp), o = platz(z, i), leer = !o.m; if (leer) o.m = c.id;
   sichern(true); anzeige();
   const ZIEL = 38, feld = k => k === ZIEL ? c : { id: k, z, r: wuerfle(), n: zufallsLook(S) };
@@ -445,7 +428,7 @@ function runde() {
   requestAnimationFrame(runde);
 }
 let masseAlt = 0;
-const trinkgeld = () => Math.max(10 * tempo(), einkommen(true) * 45);
+const trinkgeld = () => Math.max(10 * tempo(), einkommen(true) * 30);
 $('gast').onclick = () => { const g = trinkgeld(); S.geld += g; S.verdient += g; $('gast').hidden = true; gastDa = 0; gastIn = 80 + Math.random() * 60; klang(700, .25, 'triangle', 1400); melde(`Trinkgeld: +${zahl(g)}`); anzeige(); };
 
 /* ---------- Weltwechsel ---------- */
@@ -477,26 +460,38 @@ $('reisego').onclick = () => {
   vorhang(ziel, neu ? `Welt ${ziel + 1} von 10 ist offen!` : `Alles auf Anfang, Tempo ×${zahl(tempo() * 5)}`, () => {
     const { mg, nid, sitz, f, a, v2 } = S, alteSitze = f.map(x => x.m); Object.assign(S, frischeWelt(S.w, S.r + 1), { mg, nid, sitz: alteSitze });
     S.f[0].m = alteSitze[0]; S.a.m = a.m; S.v2.m = v2.m;
-    mg.forEach(m => { m.an = m.cd = 0; m.kp = Math.min(m.kp, preis(m.z === 'f' ? 30 : 50)); });   // sonst gäbe ein Verkauf nach dem Neustart zu viel Startgeld
+    mg.forEach(m => { m.an = m.cd = 0; m.kp = Math.min(m.kp, chefGrundpreis(S, m.z)); });   // sonst gäbe ein Verkauf nach dem Neustart zu viel Startgeld
     if (neu) { S.offen = ziel; wechsle(ziel); }
   }); sichern(true);
 };
 
 /* ---------- Bedienung ---------- */
-$('kabine').onclick = () => { if (S.a.d === 0) S.a.d = 1; klang(240, .08, 'triangle', 200); };
-$('tippladen').onclick = () => { if (S.v2.t < 0 && S.v2.lager > 0) S.v2.t = 0; klang(380, .06); };
-$('menge').onclick = () => { S.menge = { 1: 10, 10: 'max', max: 1 }[S.menge]; klang(480, .05); anzeige(); };
+$('kabine').onclick = () => { if (tippe(S, 'a')) klang(240, .08, 'triangle', 200); };
+$('tippladen').onclick = () => { if (tippe(S, 'v2')) klang(380, .06); };
+$('naechst').onclick = freischalten;
+$('menge').onclick = () => { S.menge = { 1: 10, 10: 'max', max: 1 }[S.menge]; klang(480, .05); anzeige(); melde(`Ein Klick kauft jetzt ${S.menge === 'max' ? 'so viele Upgrades, wie dein Geld reicht' : S.menge === 10 ? '10 Upgrades auf einmal' : '1 Upgrade'}`); };
 $('turbo').onclick = () => { if (S.turbo > 0 || S.pause > 0) return; S.turbo = 60; fanfare(); melde('Stoßzeit! 60 Sekunden doppeltes Tempo'); anzeige(); };
 $('weltknopf').onclick = () => { weltliste(); $('dwelten').showModal(); };
+// Codes stehen nur als Prüfsumme im Spiel, damit man sie nicht aus der Seite ablesen kann
+const CODES = { '31ff52267efd717ed40dc28a667608065760789f8c74592b9054479f765fba70': 50000 };
+async function codeEinloesen() {
+  const t = $('code').value.trim().toLowerCase(); if (!t) return; $('code').value = '';
+  let summe16 = ''; try { summe16 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch {}
+  const g = CODES[summe16]; if (!g) { klang(170, .15, 'square', 120); $('codetext').textContent = 'Dieser Code ist nicht gültig.'; return; }
+  S.geld += g; fanfare(); $('codetext').textContent = `Code eingelöst: +${zahl(g)}`; anzeige(); sichern();
+}
+$('codeok').onclick = codeEinloesen; $('code').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); codeEinloesen(); } };
+const zahlenText = () => $('zahlen').textContent = `Zahlen über den Kisten: ${S.zahlen ? 'An' : 'Aus'}`;
+$('zahlen').onclick = () => { S.zahlen = !S.zahlen; zahlenText(); anzeige(); sichern(); };
 const tonText = () => $('ton').textContent = S.ton ? 'Ton ausschalten' : 'Ton einschalten';
 const speicherText = () => $('speicher').textContent = wolkeBereit ? 'Dein Spielstand wird automatisch in deinem Claude-Konto gesichert.' : 'Dein Spielstand wird automatisch in diesem Browser gesichert.';
 const neuZeichnen = () => { ausV++; anzeige(); if ($('dchef').open) chefMalen(); if ($('dinv').open) inventar(); };
 Gestalter({ stand: () => S, look: lookVon, melde, klang, geaendert: () => { neuZeichnen(); sichern(true); } });
 let sicher = 0;
-$('menueknopf').onclick = () => { sicher = 0; $('loeschen').textContent = 'Spielstand löschen'; tonText(); speicherText(); $('dmenue').showModal(); };
+$('menueknopf').onclick = () => { sicher = 0; $('loeschen').textContent = 'Spielstand löschen'; tonText(); zahlenText(); $('codetext').textContent = ''; speicherText(); $('dmenue').showModal(); $('dmenue').scrollTop = 0; };
 $('ton').onclick = () => { S.ton = !S.ton; tonText(); klang(600); sichern(); };
 $('loeschen').onclick = () => { if (!sicher++) { $('loeschen').textContent = 'Wirklich alles löschen? Nochmal tippen'; return; }
-  S = neuesSpiel({ gen: S.gen + 1, ton: S.ton, aus: S.aus, zu: S.zu }); $('dmenue').close(); bauWelt(); masseAlt = 0; scrollTo(0, 0); sichern(true); };
+  S = neuesSpiel({ gen: S.gen + 1, ton: S.ton, aus: S.aus, zu: S.zu, zahlen: S.zahlen }); $('dmenue').close(); bauWelt(); masseAlt = 0; scrollTo(0, 0); sichern(true); };
 addEventListener('resize', () => masseAlt = 0);
 addEventListener('visibilitychange', () => { if (document.hidden) sichern(true); });
 addEventListener('pagehide', () => sichern(true));
@@ -504,9 +499,9 @@ addEventListener('pagehide', () => sichern(true));
 /* ---------- Start ---------- */
 fotosLaden().then(n => n && neuZeichnen()).catch(() => {});   // eigene Fotos liegen nur auf diesem Gerät
 function laden(roh) { try { const s = typeof roh === 'string' ? JSON.parse(roh) : roh; return gueltig(s) ? nachruesten(s) : null; } catch { return null; } }
-function uebernimm(s) { S = s; const sek = (Date.now() - S.wz) / 1000; bauWelt(); masseAlt = 0; letzte = Date.now(); if (sek > 5) abwesend(sek); }
+function uebernimm(s) { S = s; if (umgestellt) { umgestellt = false; setTimeout(() => $('dneu').showModal(), 300); } const sek = (Date.now() - S.wz) / 1000; bauWelt(); masseAlt = 0; letzte = Date.now(); if (sek > 5) abwesend(sek); }
 function start(heiss) {
-  let l = null; try { l = laden(localStorage.getItem(SCHLUESSEL)); } catch {}
+  let l = null; try { const roh = localStorage.getItem(SCHLUESSEL); l = laden(roh); if (umgestellt) localStorage.setItem(SCHLUESSEL + '-alt', roh); } catch {}
   const h = laden(heiss?.s); if (h && (!l || weiter(h, l))) l = h;
   if (l) uebernimm(l); else bauWelt();
   requestAnimationFrame(runde); document.fonts?.ready.then(() => masseAlt = 0);

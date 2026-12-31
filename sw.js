@@ -1,5 +1,5 @@
 // Spielt auch ohne Internet. Mit Internet kommt immer die neueste Fassung.
-const LAGER = 'welten-fabrik', DATEIEN = ["./", "stil.css", "welten.js", "aussehen.js", "manager.js", "foto.js", "gestalten.js", "werbung.js", "spiel.js", "installieren.js", "manifest.webmanifest", "logo-180.png", "logo-192.png", "logo-512.png", "schrift/baloo-2-latin-500-normal.woff2", "schrift/baloo-2-latin-700-normal.woff2", "schrift/baloo-2-latin-800-normal.woff2", "schrift/lilita-one-latin-400-normal.woff2"];
+const LAGER = 'welten-fabrik', DATEIEN = ["./", "stil.css", "welten.js", "aussehen.js", "manager.js", "foto.js", "gestalten.js", "werbung.js", "regeln.js", "spiel.js", "installieren.js", "manifest.webmanifest", "logo-180.png", "logo-192.png", "logo-512.png", "schrift/baloo-2-latin-500-normal.woff2", "schrift/baloo-2-latin-700-normal.woff2", "schrift/baloo-2-latin-800-normal.woff2", "schrift/lilita-one-latin-400-normal.woff2"];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
